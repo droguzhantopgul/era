@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endoskopi Raporlama Aracı (ERA)</title>
+<!-- Çevrimdışı sürüm: internet bağlantısı gerekmez, hiçbir veri kaydedilmez veya gönderilmez. -->
+<style>
+/* ERA teması: beyaz zemin, lacivert üst bar ve seçimler, koyu kırmızı vurgu. Koyu tema sistem ayarını izler. */
+:root{color-scheme:light;--bg:#ffffff;--panel:#f5f7fa;--ink:#151a24;--mute:#596273;--line:#d7dce4;--acc:#a3122a;--accInk:#a3122a;--chip:#ffffff;--navy:#15294d;--head:#15294d;--h2:#15294d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header{background:var(--head);color:#eef2f8;padding:16px 16px 14px;border-bottom:4px solid var(--acc)}
+.in{max-width:1360px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:700;letter-spacing:.01em}
+h1 span{font-size:.5em;font-weight:500;color:#c3cde0;margin-left:.45em;letter-spacing:0}
+.sub{color:#c3cde0;margin:0;max-width:75ch;font-size:15px}
+/* Yerleşim: solda işlem seçimi, ortada bulgular, sağda canlı rapor. Dar ekranda işlemler üstte yatay sıra olur. */
+main{max-width:1360px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:20px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+nav.tabs{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{font:inherit;font-weight:600;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap;text-align:start}
+nav.tabs button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:inset 0 -3px 0 var(--acc)}
+@media(min-width:1150px){main{grid-template-columns:190px minmax(0,1fr) minmax(0,430px)}nav.tabs{grid-column:auto;flex-direction:column;position:sticky;top:12px;overflow:visible}nav.tabs button[aria-selected=true]{box-shadow:inset 4px 0 0 var(--acc)}}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 14px 6px;margin-bottom:12px}
+.grp h2{font-size:17px;margin:0 0 10px;font-weight:600}
+.fl{display:block;margin:0 0 12px}
+.lb{display:block;font-size:13px;color:var(--mute);margin:0 0 5px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .mini{width:84px;min-height:40px;padding:8px 10px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink)}
+.pre .chip.ps{border-color:var(--acc)}
+.ref{margin:6px 0 0}.ref summary{display:inline-block;cursor:pointer;font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:999px;padding:4px 10px;min-height:30px;list-style:none}.ref summary::-webkit-details-marker{display:none}.ref summary::before{content:"? "}.ref[open] summary{color:var(--ink)}
+.rt{font-size:13px;font-weight:600;margin:8px 0 6px}.rf{margin:0 0 8px}.rf img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}.rf figcaption{font-size:11.5px;color:var(--mute);margin-top:3px}.rg{display:flex;flex-wrap:wrap;gap:8px}.rc{flex:1 1 150px;max-width:220px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;line-height:1.35}.rc svg{max-width:100%;height:auto;align-self:center}.rc span{color:var(--mute)}.rn{font-size:11.5px;color:var(--mute);margin:6px 0 0}
+.hint{font-size:13px;color:var(--mute);margin:-4px 0 8px}
+.chip{font:inherit;font-size:14px;line-height:1.2;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:9px 13px;min-height:40px;cursor:pointer;text-align:start}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.tg[aria-pressed=true]::before{content:"✓ "}
+.chip:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input{font:inherit;font-size:16px;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);min-height:44px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.rep{border:1px dashed var(--line);border-radius:8px;padding:10px 10px 0;margin:0 0 10px}
+.rep h3{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:0 0 8px}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.tools #cpAll{flex:1 1 100%;min-height:52px;font-size:17px}
+.btn.sm{min-height:34px;padding:5px 10px;font-size:13px}
+aside{position:static;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:10px;padding:14px}
+@media(max-width:900px){aside{position:static}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.sec{border-top:1px solid var(--line);padding:9px 0}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sh b{font-size:12.5px;color:var(--accInk);letter-spacing:.02em}
+.sec p{margin:3px 0 0;white-space:pre-wrap;font-size:15px}
+.sec.hd{padding:9px 0 0}
+.sh .ln{margin:0;flex:1}
+.sh b.lb{color:#c00000;font-size:15px;letter-spacing:0}
+.sh b.tn{color:inherit;font-size:15px;letter-spacing:0;font-weight:700}
+.rtt{text-align:center;font-weight:700;text-decoration:underline;margin:0 0 6px;font-size:15px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+footer{max-width:1240px;margin:0 auto;padding:8px 16px 90px;font-size:13px;color:var(--mute)}
+footer a{color:var(--accInk)}
+.fl.req{outline:2px solid #c00000;outline-offset:4px;border-radius:6px}.fl.req>.lb::after{content:" · zorunlu";color:#c00000;font-weight:600}
+.btn.dis{opacity:.5}.miss.flash{outline:3px solid #c00000}
+.tp{margin:8px 0 4px}.tp summary{cursor:pointer;font-size:14px;font-weight:600;min-height:32px}.tpr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tpr input{flex:1 1 160px;min-height:36px}.tpl{list-style:none;margin:4px 0;padding:0}.tpl li{display:flex;gap:6px;align-items:center;margin:0 0 4px}.tpl li span{flex:1}.chip.us{border-style:dashed}
+.miss{border:1px solid #c00000;background:#fdeceb;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:14px}.miss ul{margin:4px 0 0;padding-left:18px}
+.grp h2{color:var(--h2)}
+.bar{display:none}
+@media(max-width:900px){.bar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line);z-index:5}.bar .btn{flex:1}}
+.lbl{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.lbl input{width:auto;min-height:auto}
+body{font-size:14.5px}.chip,nav.tabs button,.btn{font-size:13px}.lb,.hint{font-size:12px}.grp h2{font-size:15.5px}.sec p,.sh b.lb,.sh b.tn,.rtt{font-size:14px}
+.rg.tx{display:block}.rg.tx .rc{display:block;text-align:left;margin:0 0 8px}.rg.tx .rc b{display:block;margin:0 0 2px}
+.fl{position:relative}.fl>.ref>summary{position:absolute;top:-7px;right:0;min-height:26px;padding:3px 10px}.fl:has(>.ref)>.lb{padding-right:90px;min-height:20px}.fl>.ref:not([open]){margin:0}.fl>.chip.tg~.ref>summary{top:2px}input{font-size:14.5px}.tools #cpAll{font-size:16px}
+.kyt{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 12px;font-size:14px}.kyt .kr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kyt input{width:auto;flex:1 1 110px;min-height:36px;font-size:15px}.kyt .cf{margin-top:8px;padding:8px 10px;border:2px solid var(--acc);border-radius:8px}.kyt b.no,.kyt span.no{color:var(--accInk)}.kyt details{margin-top:6px}.kyt summary{cursor:pointer;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#eef2f8;font-size:14px}.acct .btn{color:inherit;background:transparent;border-color:#8796b3}.acct .am{color:#ffd0d6}.dlg{position:fixed;inset:0;background:rgba(10,15,25,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;z-index:50;overflow:auto}.dlg[hidden]{display:none}.ad{background:var(--bg);color:var(--ink);border-radius:10px;padding:18px;width:min(420px,100%);box-shadow:0 10px 40px rgba(0,0,0,.3)}.ad.wide{width:min(1100px,100%)}.ad h2{margin:0 0 12px;font-size:18px}.ad label{display:block;margin:0 0 10px;font-size:14px}.ad input{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit}.ad .am{color:#c00000}.ad a{color:var(--accInk)}.tw{overflow:auto;margin:0 0 12px}.tw table{border-collapse:collapse;font-size:13px;width:100%}.tw th,.tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}.tw .tt td{background:var(--panel)}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="hrow"><h1>ERA<span>Endoskopi Raporlama Aracı</span></h1><div id="acct" class="acct"></div></div>
+<p class="sub">İşlemi seç, bulguları işaretle; rapor sağda kendiliğinden yazılır. Kopyalayıp HBYS'deki Bakanlık şablonuna yapıştır. Açılışta normal bir rapor hazır gelir; yalnızca farklı olanı değiştir.</p>
+</div></header>
+<main>
+<nav class="tabs" id="tabs" role="tablist" aria-label="İşlem"></nav>
+<form id="form" autocomplete="off" onsubmit="return false"></form>
+<aside id="out">
+<div class="tools">
+<button class="btn pri" type="button" id="cpAll">Raporu kopyala</button>
+<button class="btn" type="button" id="reset">Sıfırla (normal)</button>
+<label class="lbl"><input type="checkbox" id="first"> Tanı başta</label>
+</div>
+<div id="kyt" class="kyt"></div>
+<div id="miss" class="miss" role="status" hidden></div>
+<div id="rep"></div>
+<p class="note">Hasta adı ve protokol numarası bu sayfaya girilmez; onlar HBYS'de kalır. Rapor metni ve tanı hiçbir yere gönderilmez. Giriş yaptıysan şablonların ve vaka sayın (kayıt no, işlem, tarih) hesabına kaydedilir. Rapor kayıtları tablosu yalnız bu bilgisayarda durur.</p>
+</aside>
+</main>
+<div class="bar"><button class="btn" type="button" id="goRep">Rapora git</button><button class="btn pri" type="button" id="cpAll2">Raporu kopyala</button></div>
+<footer>
+<p>Alanlar şu standartlara göre seçildi: ESGE üst GİS endoskopi performans ölçütleri, 2025 güncellemesi (Endoscopy 2025; görünürlük, ≥7 dk inceleme, ≥10 fotoğraf, Los Angeles, Prag, Forrest, Paris, Baveno); ESGE alt GİS performans ölçütleri (Kaminski ve ark., Endoscopy 2017; Boston skoru, çekal intübasyon, ≥6 dk çekilme); ESGE ERCP ve EUS performans ölçütleri (Domagk ve ark., Endoscopy 2018; zor kanülasyon tanımı); ESGE post-ERCP pankreatit profilaksisi kılavuzu (2020; rektal NSAİİ, pankreatik stent); Haraldsson papilla sınıflaması (Haraldsson, Lundell, Swahn, UEG Journal 2017); ESGE enteral beslenme tüpü kılavuzu (Endoscopy 2021; PEG antibiyotik profilaksisi, erken beslenme); ESGE ESD kılavuzu (Endoscopy 2022). Klinik karar için kılavuzların kendisine bakılmalı.</p>
+</footer>
+<script>
+{
+const lf=s=>s?s.charAt(0).toLocaleLowerCase('tr')+s.slice(1):'';
+const uf=s=>s?s.charAt(0).toLocaleUpperCase('tr')+s.slice(1):'';
+const j=a=>{a=a.filter(Boolean);return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1]};
+const has=(v,x)=>Array.isArray(v)&&v.includes(x);
+const dot=s=>{s=(s||'').trim();return s&&!/[.!?:]$/.test(s)?s+'.':s};
+const nz=v=>v!==''&&v!=null;
+const mmT=v=>/^\d+([.,]\d+)?$/.test(String(v))?v+' mm':lf(String(v));
+const MM=['Milimetrik','3','5','8','10','15','20','30'];
+const one=(id,l,op,x={})=>({t:'one',id,l,op,d:'',...x});
+const many=(id,l,op,x={})=>({t:'many',id,l,op,d:[],...x});
+const yn=(id,l,x={})=>({t:'yn',id,l,d:false,...x});
+const num=(id,l,x={})=>({t:'num',id,l,d:'',...x});
+const txt=(id,l,x={})=>({t:'txt',id,l,d:'',...x});
+
+const KOMP=['Yok','Kendiliğinden duran sızıntı kanama','Endoskopik hemostaz gerektiren kanama','Perforasyon, endoskopik kapatıldı','Geçici desatürasyon','Geçici hipotansiyon / bradikardi','Hasta toleransı nedeniyle sonlandırıldı'];
+const PARIS=['0-Ip','0-Isp','0-Is','0-IIa','0-IIb','0-IIc','0-IIa+IIc','0-III'];
+const PARIS_K=['0-Ip','0-Isp','0-Is','0-IIa','0-IIb','0-IIc','0-IIa+IIc','LST-G homojen','LST-G nodüler mikst','LST-NG düz yüzeyli','LST-NG psödodeprese'];
+const pz=p=>p?(p.startsWith('0-')?'Paris '+p:p):'';
+const HEMO=['Yok','Adrenalin enjeksiyonu','Klips','Termal koagülasyon','Hemostatik toz','Argon plazma koagülasyonu (APC)','Ankaferd uygulaması'];
+const KGO=['Ülserovejetan','Polipoid / vejetan','Ülsere','İnfiltratif'],KCV=['1/4','1/2','3/4','Tam çevresel'],KGC=['İzin verdi','İzin vermedi'];
+const KGOR={'Ülserovejetan':'ülserovejetan','Polipoid / vejetan':'polipoid-vejetan','Ülsere':'ülsere','İnfiltratif':'infiltratif'};
+const KCEV={'1/4':"lümen çevresinin yaklaşık 1/4'ünü kaplayan",'1/2':'lümen çevresinin yaklaşık yarısını kaplayan','3/4':"lümen çevresinin yaklaşık 3/4'ünü kaplayan",'Tam çevresel':'tam çevresel'};
+const kitT=(lead,g,c,not)=>{const a=[c?KCEV[c]:'',g?KGOR[g]+' görünümlü':''].filter(Boolean).join(', ');return uf((lead?lead+' ':'')+(a?a+' ':'')+'kitle izlendi')+(not?' ('+not+')':'')+'.'};
+const kGc=x=>x==='İzin verdi'?' Lezyon skop geçişine izin verdi.':x==='İzin vermedi'?' Lezyon skop geçişine izin vermedi.':'';
+const kdx=(g,c,b,not)=>{const p=[g?KGOR[g]:'',c?(c==='Tam çevresel'?'tam çevresel':c+' çevresel'):'',b?'tıkayıcı':''].filter(Boolean);return p.length?' ('+p.join(', ')+')':not?' ('+not+')':''};
+const oBlk=s=>has(s.oz,'Kitle')&&s.kitleOzGec==='İzin vermedi',mBlk=s=>!oBlk(s)&&has(s.mDiger,'Kitle')&&s.kitleMGec==='İzin vermedi',kBlk=s=>has(s.kB,'Kitle')&&s.kitleGec==='İzin vermedi'&&!!s.kitleSeg;
+const bNE=s=>{if(!kBlk(s))return [];const g=s.kitleSeg;return ['Rektum','Sigmoid kolon','İnen kolon','Splenik fleksura'].includes(g)?['R','T']:['Transvers kolon','Hepatik fleksura'].includes(g)?['R']:[]};
+const MLOC={Kardiya:'Kardiyada',Fundus:'Fundusta',Korpus:'Korpusta',Angulus:'Angulusta',Antrum:'Antrumda',Prepilorik:'Prepilorik bölgede'};
+const ATI=['ASA','Klopidogrel','Tikagrelor','Prasugrel','Varfarin','Rivaroksaban','Apiksaban','Edoksaban','Dabigatran','Enoksaparin (Clexane)','Diğer DMAH'];
+const MUK=['Normal','Hiperemik','Ödemli','Eritemli','Eroziv','Nodüler','Atrofik görünüm'];
+const SEG_S=['Splenik fleksura','İnen kolon','Sigmoid kolon','Rektum'];
+const SEG=['Terminal ileum','Çekum','Asendan kolon','Hepatik fleksura','Transvers kolon','Splenik fleksura','İnen kolon','Sigmoid kolon','Rektum'];
+
+const END={
+ogd:['Dispepsi / epigastrik ağrı','Reflü semptomları','Disfaji','Demir eksikliği anemisi','GGK (+)','Üst GİS kanaması','Kilo kaybı','Tarama / sürveyans','Kontrol endoskopisi','Ameliyat öncesi değerlendirme'],
+peg:['Nörolojik yutma bozukluğu','Baş-boyun kanseri','Özofagus kanseri','Uzun süreli enteral beslenme ihtiyacı (> 4 hafta)','Gastrik dekompresyon'],
+kolon:['Ortalama riskte tarama','GGK (+) / FIT pozitifliği','Polip sonrası sürveyans','Kolorektal kanser sonrası sürveyans','Ailede kolorektal kanser','Rektal kanama','Demir eksikliği anemisi','Barsak alışkanlığında değişiklik','Kronik diyare','İBH değerlendirmesi / sürveyansı','Görüntülemede şüpheli lezyon'],
+ercp:['Koledokolitiazis','Akut kolanjit','Akut biliyer pankreatit','Malign biliyer darlık','Benign biliyer darlık','Safra kaçağı','Stent değişimi / çıkarılması','Pankreatik kanal patolojisi'],
+sigmo:['Rektal kanama','Rektosigmoid lezyon değerlendirmesi','Ülseratif kolit / proktit değerlendirmesi','Anastomoz kontrolü','Rektum kanseri tedavi sonrası takip','Barsak alışkanlığında değişiklik','Anal / perianal yakınma','Görüntülemede şüpheli lezyon'],
+esd:['Erken gastrik kanser / adenom','Kolorektal LST / adenom','Erken özofagus kanseri / Barrett neoplazisi','Rektal nöroendokrin tümör','Subepitelyal lezyon']};
+const ODA={ogd:'Anestezisiz oda',peg:'Anestezisiz oda',kolon:'Anestezisiz oda',sigmo:'Anestezisiz oda',ercp:'Anestezili oda',esd:'Anestezili oda'};
+const UPG=(p,s)=>['ogd','peg','ercp'].includes(p)||(p==='esd'&&!['Kolon','Rektum'].includes(s.org));
+const SIL=['Midazolam (Dormicum)','Meperidin (Aldolan)'];
+const ONR={
+ogd:['Poliklinik kontrolü','Patoloji sonucu ile poliklinik kontrolü','H. pylori sonucuna göre eradikasyon tedavisi','Reflü için yaşam tarzı değişiklikleri: kilo kontrolü, yatak başının yükseltilmesi, yatmadan 3 saat önce yemek yenmemesi','Reflü yakınması varsa 8 hafta PPI tedavisi (günde tek doz, kahvaltıdan 30–60 dk önce)','NSAİİ ve alkol kullanımından kaçınılması','8–12 hafta sonra kontrol endoskopi','Barrett sürveyansı kılavuz aralığında','Sedasyon nedeniyle 12 saat araç kullanmaması'],
+peg:['4 saat sonra su, sorun yoksa enteral beslenmeye başlanması','İlk günlerde günlük pansuman ve cilt bakımı','Dış tespit pedinin gerdirilmemesi','7–10. günden sonra tüpün her gün döndürülüp 1–2 cm itilip geri çekilmesi','Ateş, peristomal kızarıklık, akıntı ya da beslenme sırasında ağrıda başvuru'],
+kolon:['Poliklinik kontrolü','Patoloji sonucu ile poliklinik kontrolü','Patolojiye göre sürveyans aralığının belirlenmesi','10 yıl sonra kontrol kolonoskopi','3 yıl sonra sürveyans kolonoskopi','Piecemeal EMR skarı için 6 ay sonra kontrol','Yetersiz hazırlık nedeniyle 1 yıl içinde tekrar kolonoskopi','Yoğunlaştırılmış barsak hazırlığı ile tekrar kolonoskopi','Lifli gıdadan zengin beslenme'],
+sigmo:['Patoloji sonucu ile poliklinik kontrolü','Tam kolonoskopi planlanması','Uygun barsak hazırlığı ile tekrar sigmoidoskopi','Lifli gıdadan zengin beslenme','Poliklinik kontrolü','Onkolojik izlem programına göre kontrol'],
+ercp:['Post-ERCP pankreatit açısından klinik izlem','2–6 saat sonra serum amilaz / lipaz','6 saat oral alım yok, sonra sıvı gıda','2–3 ay sonra stent değişimi için kontrol ERCP','Stent değişimi / çıkarılması için kontrol ERCP (süre notta)','Aynı yatışta laparoskopik kolesistektomi','Sitoloji / patoloji sonucu ile poliklinik kontrolü','Antibiyotik tedavisinin sürdürülmesi'],
+esd:['Patolojiye göre küratiflik değerlendirmesi','24 saat oral alım yok, sonra sıvı gıda','PPI tedavisi','3–6 ay sonra kontrol endoskopi','Kanama, ateş ya da karın ağrısında başvuru']};
+
+const head=p=>({g:'Endikasyon ve sedasyon',f:[
+many('endik','Endikasyon',END[p]),
+txt('endikNot','Endikasyon notu',{ph:'serbest metin'}),
+one('oda','Oda',['Anestezisiz oda','Anestezili oda','Sedasyonsuz'],p==='ercp'?{d:'Anestezili oda'}:{}),
+yn('lido','Orofarengeal lidokain sprey',{d:p!=='kolon'&&p!=='sigmo',w:s=>s.oda!=='Anestezili oda'&&UPG(p,s)}),
+many('ilacA','Sedasyon ilaçları',SIL,{d:[...SIL],w:s=>s.oda==='Anestezisiz oda'}),
+num('mdz','Midazolam (mg, isteğe bağlı)',{pre:['1','2','3','5'],w:s=>s.oda==='Anestezisiz oda'&&has(s.ilacA,SIL[0])}),
+num('mep','Meperidin (mg, isteğe bağlı)',{pre:['25','50','75'],w:s=>s.oda==='Anestezisiz oda'&&has(s.ilacA,SIL[1])}),
+txt('ilac','Anestezi ilaçları (isteğe bağlı)',{w:s=>s.oda==='Anestezili oda',ph:'örn. propofol 60 mg IV'}),
+one('asa','ASA',['ASA I','ASA II','ASA III','ASA IV']),
+yn('onam','Yazılı aydınlatılmış onam alındı',{d:true}),
+one('at','Antitrombotik',['Kullanmıyor','İşlem öncesi kesildi','Devam ediyor']),
+many('atIlac','Kullandığı antitrombotik',ATI,{w:s=>s.at&&s.at!=='Kullanmıyor'}),
+txt('atNot','Antitrombotik notu',{w:s=>s.at&&s.at!=='Kullanmıyor',ph:'örn. 5 gün önce kesildi, köprüleme yapıldı'}),
+txt('cihaz','Cihaz',{d:p==='ercp'?'FUJIFILM duodenoskop':'FUJIFILM BL-7000'}),
+yn('co2','CO2 insuflasyonu',{d:p==='esd'})]});
+const tail=p=>({g:'Komplikasyon, sonuç ve öneri',f:[
+many('komp','Komplikasyon',KOMP,{d:['Yok'],ex:1}),
+txt('kompNot','Komplikasyon notu',{w:s=>s.komp.some(k=>k!=='Yok'),ph:'ne yapıldı'}),
+txt('sonucEk','Sonuca eklenecek satır',{ph:'otomatik sonuca ek'}),
+many('oneri','Öneri',ONR[p]),
+txt('oneriNot','Öneri notu',{ph:'örn. pantoprazol 40 mg 2x1, 8 hafta'}),
+txt('ekNot','Ek not',{ph:'rapora ayrı başlıkla eklenir'})]});
+
+const P={};
+P.ogd={name:'Gastroskopi',groups:[head('ogd'),
+{g:'İnceleme kalitesi',f:[
+one('aclik','Açlık',['Yeterli','Yetersiz, midede gıda artığı'],{d:'Yeterli'}),
+one('gor','Mukozal görünürlük',['İyi','Kısmen sınırlı','Yetersiz'],{d:'İyi'}),
+one('ulas','Ulaşılan nokta',['Duodenum 2. kısım','Bulbus','Mide'],{d:'Duodenum 2. kısım',w:s=>!oBlk(s)&&!mBlk(s)}),
+yn('retro','Retrofleksiyon yapıldı',{d:true}),
+num('sure','İnceleme süresi (dk)',{pre:['5','7','10','15'],d:'7'}),num('foto','Fotoğraf sayısı',{pre:['8','10','12','15'],d:'10'})]},
+{g:'Özofagus',f:[
+many('oz','Bulgu',['Normal','Özofajit','Barrett özofagusu','Varis','Kandida','Halka / web','Darlık','Kitle','Divertikül'],{d:['Normal'],ex:1}),
+one('la','Los Angeles',['A','B','C','D'],{w:s=>has(s.oz,'Özofajit')}),
+num('bC','Prag C (cm)',{pre:['0','1','2','3','4','5'],w:s=>has(s.oz,'Barrett özofagusu')}),num('bM','Prag M (cm)',{pre:['1','2','3','4','5','6'],w:s=>has(s.oz,'Barrett özofagusu')}),
+yn('seattle','Seattle protokolü ile biyopsi',{w:s=>has(s.oz,'Barrett özofagusu')}),
+one('varis','Varis',['Küçük (F1)','Orta (F2)','Büyük (F3)'],{w:s=>has(s.oz,'Varis')}),
+yn('kirmizi','Kırmızı renk işareti',{w:s=>has(s.oz,'Varis')}),
+num('bant','Band ligasyonu (adet)',{pre:['2','3','4','5','6'],w:s=>has(s.oz,'Varis')}),
+txt('darlik','Darlık',{w:s=>has(s.oz,'Darlık'),ph:'ön dişlerden cm, geçilebildi mi'}),
+one('kitleOzGor','Kitle görünümü',KGO,{w:s=>has(s.oz,'Kitle')}),
+one('kitleOzCev','Lümen çevresinin kapladığı kısım',KCV,{w:s=>has(s.oz,'Kitle')}),
+one('kitleOzGec','Skop geçişi',KGC,{w:s=>has(s.oz,'Kitle')}),
+txt('kitleOz','Kitle yeri / boyutu (isteğe bağlı)',{w:s=>has(s.oz,'Kitle'),ph:'örn. ön dişlerden 32–36 cm'}),
+yn('kitleOzBx','Kitleden biyopsi alındı',{w:s=>has(s.oz,'Kitle')}),
+txt('ozNot','Özofagus notu')]},
+{g:'Özofagogastrik bileşke',f:[
+num('zc','Z çizgisi (ön dişlerden cm)',{pre:['36','37','38','39','40','41']}),num('kc','Diyafram krusu (cm)',{pre:['38','39','40','41','42']}),
+one('hh','Hiatal herni',['Yok','Kayma tipi','Paraözofageal / mikst'],{d:'Yok'}),
+num('hhCm','Herni boyu (cm)',{pre:['2','3','4','5','6'],w:s=>s.hh&&s.hh!=='Yok'}),
+one('les','Retrofleksiyonda LES',['Skobu sıkı sarıyor','Skobu gevşek sarıyor','Açık'],{d:'Skobu sıkı sarıyor',w:s=>s.retro}),
+one('hill','Hill',['I','II','III','IV'],{w:s=>s.retro})]},
+{g:'Mide',f:[
+many('icerik','İçerik',['Sekresyon normal','Sekresyon artmış','Girişte safra','Gıda artığı'],{d:['Sekresyon normal'],ex:1}),
+many('antrum','Antrum mukozası',MUK,{d:['Normal'],ex:1}),
+many('korpus','Korpus mukozası',MUK,{d:['Normal'],ex:1}),
+many('fundus','Fundus ve kardiya',['Normal','Hiperemik','Eritemli','Eroziv','Fundik varis'],{d:['Normal'],ex:1}),
+one('gSid','Gastrit şiddeti (isteğe bağlı)',['Hafif','Orta','Şiddetli'],{w:s=>gInf(s.antrum)||gInf(s.korpus)}),
+many('mDiger','Diğer mide bulgusu',['Yok','Ülser','Polip / lezyon','Kitle','Portal hipertansif gastropati','GAVE','Subepitelyal lezyon'],{d:['Yok'],ex:1}),
+one('ulYer','Ülser yeri',['Kardiya','Fundus','Korpus küçük kurvatür','Korpus büyük kurvatür','Angulus','Antrum','Prepilorik'],{w:s=>has(s.mDiger,'Ülser')}),
+one('ulSay','Ülser sayısı',['Tek','2 adet','Multipl'],{d:'Tek',w:s=>has(s.mDiger,'Ülser')}),
+num('ulMm','Ülser boyutu',{pre:MM,w:s=>has(s.mDiger,'Ülser')}),
+one('forrest','Forrest',['Ia','Ib','IIa','IIb','IIc','III'],{w:s=>has(s.mDiger,'Ülser')}),
+many('ulTan','Ülser tabanı / kenarı',['Temiz tabanlı','Fibrinle kaplı','Kenarları düzgün','Kenarları düzensiz, kabarık'],{w:s=>has(s.mDiger,'Ülser')}),
+one('kitleMYer','Kitle yeri',['Kardiya','Fundus','Korpus','Angulus','Antrum','Prepilorik'],{w:s=>has(s.mDiger,'Kitle')}),
+one('kitleMGor','Kitle görünümü',KGO,{w:s=>has(s.mDiger,'Kitle')}),
+one('kitleMCev','Lümen çevresinin kapladığı kısım',KCV,{w:s=>has(s.mDiger,'Kitle')}),
+one('kitleMGec','Skop geçişi',KGC,{w:s=>has(s.mDiger,'Kitle')}),
+txt('kitleM','Kitle boyutu / not (isteğe bağlı)',{w:s=>has(s.mDiger,'Kitle'),ph:'örn. 4 cm, küçük kurvatür'}),
+yn('kitleMBx','Kitleden biyopsi alındı',{w:s=>has(s.mDiger,'Kitle')}),
+txt('sel','Subepitelyal lezyon',{w:s=>has(s.mDiger,'Subepitelyal lezyon'),ph:'yer, boyut, köprü kıvrım'}),
+one('pilor','Pilor',['Normal genişlik ve formda','Deforme','Stenotik, geçilemedi'],{d:'Normal genişlik ve formda'}),
+yn('peri','Peristaltizm izlendi',{d:true}),
+txt('mNot','Mide notu')]},
+{g:'Duodenum',f:[
+many('bulbus','Bulbus',['Normal','Hiperemik','Ödemli','Eroziv','Ülser','Deforme'],{d:['Normal'],ex:1,w:s=>s.ulas!=='Mide'&&!oBlk(s)&&!mBlk(s)}),
+one('dUlSay','Bulbus ülseri sayısı',['Tek','2 adet','Multipl'],{d:'Tek',w:s=>has(s.bulbus,'Ülser')}),
+num('dUlMm','Bulbus ülseri boyutu',{pre:MM,w:s=>has(s.bulbus,'Ülser')}),
+one('dForrest','Bulbus ülseri Forrest',['Ia','Ib','IIa','IIb','IIc','III'],{w:s=>has(s.bulbus,'Ülser')}),
+many('d2','İkinci kısım',['Normal','Duodenit','Villus atrofisi şüphesi (scalloping)','Divertikül','Lezyon'],{d:['Normal'],ex:1,w:s=>s.ulas==='Duodenum 2. kısım'&&!oBlk(s)&&!mBlk(s)}),
+txt('dNot','Duodenum notu',{w:s=>s.ulas!=='Mide'})]},
+{g:'Polip / lezyon',rep:'lez',item:'Lezyon',f:[
+one('yer','Yer',['Özofagus','Kardiya','Fundus','Korpus','Angulus','Antrum','Bulbus','Duodenum 2. kısım']),num('mm','Boyut (mm)',{pre:MM}),
+one('paris','Paris',PARIS),txt('oz','Özellik (isteğe bağlı)',{ph:'yüzey, renk, BLI/LCI bulgusu'}),
+one('islem','İşlem',['Biyopsi','Soğuk snare polipektomi','Sıcak snare polipektomi','Submukozal enjeksiyon + snare (EMR)','Yalnız izlendi']),
+one('snare','Snare',['Soğuk','Sıcak'],{w:i=>i.islem==='Submukozal enjeksiyon + snare (EMR)'}),
+num('klips','Klips (adet)',{pre:['1','2','3','4']}),
+yn('fotoL','Fotoğrafla belgelendi'),
+txt('kap','Kap no')]},
+{g:'Biyopsi ve testler',f:[
+one('mBx','Mide biyopsisi',['Biyopsi alınmadı','Sadece antrumdan','Antrum ve korpustan','Güncellenmiş Sydney (antrum 2 + insisura 1 / korpus 2)'],{d:'Biyopsi alınmadı'}),
+
+yn('d2bx','Çölyak için duodenum biyopsisi (bulbus 1–2 + D2 4)'),
+txt('bxNot','Diğer biyopsi',{ph:'yer, adet, kap no'})]},
+{g:'Girişim',f:[
+many('hemo','Hemostaz',HEMO,{d:['Yok'],ex:1}),
+txt('girNot','Diğer girişim',{ph:'örn. 15 mm balon dilatasyonu'})]},
+tail('ogd')]};
+
+P.peg={name:'PEG',groups:[head('peg'),
+{g:'PEG öncesi',f:[
+one('abx','Profilaktik antibiyotik',['Sefazolin 1 g IV','Amoksisilin-klavulanat 1,2 g IV','Mevcut antibiyotik tedavisi altında','Verilmedi'],{d:'Sefazolin 1 g IV'}),
+txt('onOgd','Ön gastroskopi',{d:"Özofagus, mide ve duodenumda PEG'e engel bulgu saptanmadı."})]},
+{g:'Giriş yeri',f:[
+yn('trans','Transilluminasyon izlendi',{d:true}),
+yn('parmak','Parmak basısı endoskopik izlendi',{d:true}),
+yn('safe','Güvenli yol testi (iğne aspirasyonu) uygun',{d:true}),
+yn('lok','Cilt antisepsisi ve lidokain ile lokal anestezi',{d:true}),
+one('bolge','Karın duvarı',['Sol üst kadran','Epigastrium'],{d:'Sol üst kadran'}),
+one('hedef','Mide duvarı',['Korpus-antrum bileşkesi ön duvar','Korpus ön duvar','Antrum ön duvar'],{d:'Korpus-antrum bileşkesi ön duvar'})]},
+{g:'Tüp (pull-through)',f:[
+one('fr','Tüp çapı',['15 Fr','20 Fr','24 Fr'],{d:'20 Fr'}),
+txt('marka','Tüp markası'),
+num('cm','Dış tespit pedi ciltte (cm işareti)',{pre:['2','3','4','5']}),
+yn('ikinci','İkinci geçişle iç tespit pedi kontrol edildi',{d:true}),
+yn('gerilim','Dış tespit gerilimsiz, tüp serbest dönüyor',{d:true})]},
+tail('peg')]};
+
+P.kolon={name:'Kolonoskopi',groups:[head('kolon'),
+{g:'Barsak hazırlığı (Boston)',f:[
+one('bR','Sağ kolon',['0','1','2','3'],{w:s=>!bNE(s).includes('R')}),one('bT','Transvers kolon',['0','1','2','3'],{w:s=>!bNE(s).includes('T')}),one('bL','Sol kolon',['0','1','2','3'])]},
+{g:'Ulaşılan nokta ve kalite',f:[
+one('ulasK','Ulaşılan nokta',['Terminal ileum','Çekum','Anastomoz','Asendan kolon','Hepatik fleksura','Transvers kolon','Splenik fleksura','İnen kolon','Sigmoid kolon','Rektum'],{w:s=>!kBlk(s)}),
+many('isaret','Çekal işaretler',['Apendiks orifisi','İleoçekal valv'],{d:['Apendiks orifisi','İleoçekal valv'],w:s=>s.ulasK==='Çekum'||s.ulasK==='Terminal ileum'}),
+yn('fotoC','Çekal işaretler fotoğrafla belgelendi',{d:true,w:s=>s.ulasK==='Çekum'||s.ulasK==='Terminal ileum'}),
+many('ti','Terminal ileum',['Normal','Aftöz ülser','Ülser','Darlık','Lenfoid hiperplazi'],{d:['Normal'],ex:1,w:s=>s.ulasK==='Terminal ileum'}),
+one('neden','Çekum entübasyonu yapılamadı, nedeni',['Yetersiz barsak hazırlığı','Hasta toleransı','Angülasyon / fiks loop','Obstrüktif lezyon','Darlık'],{w:s=>!kBlk(s)&&!['Çekum','Terminal ileum','Anastomoz'].includes(s.ulasK)}),
+one('gayta','Lümendeki içerik',['Sert gayta','Yarı katı gayta','Sıvı gayta'],{w:s=>s.neden==='Yetersiz barsak hazırlığı'&&!['Çekum','Terminal ileum','Anastomoz'].includes(s.ulasK)}),
+num('ulasSure','Çekuma ulaşma süresi (dk, isteğe bağlı)',{pre:['5','10','15','20'],w:s=>s.ulasK==='Çekum'||s.ulasK==='Terminal ileum'}),
+num('cekilme','Çekilme süresi (dk)',{pre:['6','8','10','12','15'],w:s=>!kBlk(s)}),
+yn('retroR','Rektumda retrofleksiyon',{d:true})]},
+{g:'Bulgular',f:[
+many('kB','Bulgu',['Normal','Divertiküloz','İç hemoroid','Anal fissür','İBH bulguları','Kitle','Anjiyodisplazi','Nonspesifik kolit','Darlık'],{d:['Normal'],ex:1}),
+one('divYer','Divertikül yeri',['Sigmoid kolon','Sol kolon','Sağ kolon','Yaygın'],{w:s=>has(s.kB,'Divertiküloz')}),
+one('hemEvre','Hemoroid evresi',['Evre 1','Evre 2','Evre 3','Evre 4'],{w:s=>has(s.kB,'İç hemoroid')}),
+one('ibh','İBH tipi',['Ülseratif kolit','Crohn hastalığı','Belirsiz'],{w:s=>has(s.kB,'İBH bulguları')}),
+one('mayo','Mayo endoskopik skoru',['0','1','2','3'],{w:s=>has(s.kB,'İBH bulguları')&&s.ibh==='Ülseratif kolit'}),
+many('ibhYer','Tutulan segmentler',['Rektum','Sigmoid kolon','İnen kolon','Transvers kolon','Asendan kolon','Çekum'],{w:s=>has(s.kB,'İBH bulguları')}),
+txt('ibhNot','Tutulum yaygınlığı / SES-CD',{w:s=>has(s.kB,'İBH bulguları'),ph:'örn. rektumdan 25. cm\'e kadar devamlı tutulum'}),
+one('kitleSeg','Kitle yeri',SEG,{w:s=>has(s.kB,'Kitle')}),
+one('kitleGor','Kitle görünümü',KGO,{w:s=>has(s.kB,'Kitle')}),
+one('kitleCev','Lümen çevresinin kapladığı kısım',KCV,{w:s=>has(s.kB,'Kitle')}),
+one('kitleGec','Skop geçişi',KGC,{w:s=>has(s.kB,'Kitle')}),
+txt('kitleK','Kitle yeri / boyutu (isteğe bağlı)',{w:s=>has(s.kB,'Kitle'),ph:'örn. anal girimden 20 cm'}),
+yn('kitleBx','Kitleden biyopsi alındı',{w:s=>has(s.kB,'Kitle')}),
+yn('tatuaj','Tatuaj yapıldı',{w:s=>has(s.kB,'Kitle')}),
+one('anjSeg','Anjiyodisplazi yeri',SEG,{w:s=>has(s.kB,'Anjiyodisplazi')}),
+txt('anj','Anjiyodisplazi',{w:s=>has(s.kB,'Anjiyodisplazi'),ph:'yer, sayı, APC yapıldı mı'}),
+many('nkYer','Nonspesifik kolit yeri',['Rektum','Sigmoid kolon','İnen kolon','Transvers kolon','Asendan kolon','Çekum'],{w:s=>has(s.kB,'Nonspesifik kolit')}),
+one('darSeg','Darlık yeri',SEG,{w:s=>has(s.kB,'Darlık')}),
+txt('kNot','Bulgu notu')]},
+{g:'Polipler',rep:'pol',item:'Polip',f:[
+one('seg','Segment',SEG),num('mm','Boyut (mm)',{pre:MM}),one('paris','Paris',PARIS_K),
+one('nice','NICE',['NICE 1','NICE 2','NICE 3']),
+one('rez','Rezeksiyon',['Soğuk snare','Soğuk forseps','Sıcak snare','Soğuk EMR','Sıcak EMR','Piecemeal EMR','Yalnız biyopsi','Rezeksiyon yapılmadı']),
+one('blok','Bütünlük',['En blok','Piecemeal'],{w:i=>i.rez&&!['Yalnız biyopsi','Rezeksiyon yapılmadı','Piecemeal EMR','Soğuk forseps'].includes(i.rez)}),
+one('tam','Rezeksiyon sonucu',['Tam','Rezidü şüphesi','Değerlendirilemedi'],{w:i=>i.rez&&!['Yalnız biyopsi','Rezeksiyon yapılmadı'].includes(i.rez)}),
+num('klips','Klips (adet)',{pre:['1','2','3','4']}),yn('tat','Tatuaj'),yn('fotoL','Fotoğrafla belgelendi')]},
+{g:'Biyopsi',f:[
+yn('random','Mikroskopik kolit için sağ ve sol kolon random biyopsi'),
+yn('ibhBx','İBH için segmental biyopsi (ayrı kaplarda)'),
+txt('bx','Diğer biyopsi',{ph:'yer, adet, kap no'})]},
+{g:'Girişim',f:[many('hemo','Hemostaz',HEMO,{d:['Yok'],ex:1}),txt('girNot','Diğer girişim',{ph:'örn. balon dilatasyonu'})]},
+tail('kolon')]};
+
+P.sigmo={name:'Sigmoidoskopi',groups:[head('sigmo'),
+{g:'Barsak hazırlığı',f:[
+one('hazS','Hazırlık',['Lavman','Oral hazırlık','Hazırlıksız'],{d:'Lavman'}),
+one('hazK','Hazırlık kalitesi',['Yeterli','Yetersiz'],{d:'Yeterli'})]},
+{g:'Ulaşılan nokta',f:[
+one('ulasK','Ulaşılan nokta',['Rektum','Anastomoz','Rektosigmoid bileşke','Sigmoid kolon','İnen kolon','Splenik fleksura'],{d:'Sigmoid kolon',w:s=>!kBlk(s)}),
+num('cmS','Anal girimden (cm)',{pre:['10','15','20','30','40','60']}),
+one('nedenS','Daha proksimale ilerlenemedi, nedeni',['Yetersiz barsak hazırlığı','Hasta toleransı','Angülasyon','Obstrüktif lezyon','Darlık'],{w:s=>!kBlk(s)}),
+one('gayta','Lümendeki içerik',['Sert gayta','Yarı katı gayta','Sıvı gayta'],{w:s=>s.nedenS==='Yetersiz barsak hazırlığı'}),
+yn('retroR','Rektumda retrofleksiyon',{d:true})]},
+{g:'Bulgular',f:[
+many('kB','Bulgu',['Normal','Divertiküloz','İç hemoroid','Anal fissür','İBH bulguları','Kitle','Anjiyodisplazi','Nonspesifik kolit','Darlık'],{d:['Normal'],ex:1}),
+one('divYer','Divertikül yeri',['Sigmoid kolon','Sol kolon'],{w:s=>has(s.kB,'Divertiküloz')}),
+one('hemEvre','Hemoroid evresi',['Evre 1','Evre 2','Evre 3','Evre 4'],{w:s=>has(s.kB,'İç hemoroid')}),
+one('ibh','İBH tipi',['Ülseratif kolit','Crohn hastalığı','Belirsiz'],{w:s=>has(s.kB,'İBH bulguları')}),
+one('mayo','Mayo endoskopik skoru',['0','1','2','3'],{w:s=>has(s.kB,'İBH bulguları')&&s.ibh==='Ülseratif kolit'}),
+many('ibhYer','Tutulan segmentler',['Rektum','Sigmoid kolon','İnen kolon'],{w:s=>has(s.kB,'İBH bulguları')}),
+txt('ibhNot','Tutulum yaygınlığı / SES-CD',{w:s=>has(s.kB,'İBH bulguları'),ph:'örn. rektumdan 25. cm\'e kadar devamlı tutulum'}),
+one('kitleSeg','Kitle yeri',SEG_S,{w:s=>has(s.kB,'Kitle')}),
+one('kitleGor','Kitle görünümü',KGO,{w:s=>has(s.kB,'Kitle')}),
+one('kitleCev','Lümen çevresinin kapladığı kısım',KCV,{w:s=>has(s.kB,'Kitle')}),
+one('kitleGec','Skop geçişi',KGC,{w:s=>has(s.kB,'Kitle')}),
+txt('kitleK','Kitle yeri / boyutu (isteğe bağlı)',{w:s=>has(s.kB,'Kitle'),ph:'örn. anal girimden 20 cm'}),
+yn('kitleBx','Kitleden biyopsi alındı',{w:s=>has(s.kB,'Kitle')}),
+yn('tatuaj','Tatuaj yapıldı',{w:s=>has(s.kB,'Kitle')}),
+one('anjSeg','Anjiyodisplazi yeri',SEG_S,{w:s=>has(s.kB,'Anjiyodisplazi')}),
+txt('anj','Anjiyodisplazi',{w:s=>has(s.kB,'Anjiyodisplazi'),ph:'yer, sayı, APC yapıldı mı'}),
+many('nkYer','Nonspesifik kolit yeri',['Rektum','Sigmoid kolon','İnen kolon'],{w:s=>has(s.kB,'Nonspesifik kolit')}),
+one('darSeg','Darlık yeri',SEG_S,{w:s=>has(s.kB,'Darlık')}),
+txt('kNot','Bulgu notu')]},
+{g:'Polipler',rep:'pol',item:'Polip',f:[
+one('seg','Segment',SEG_S),num('mm','Boyut (mm)',{pre:MM}),one('paris','Paris',PARIS_K),
+one('nice','NICE',['NICE 1','NICE 2','NICE 3']),
+one('rez','Rezeksiyon',['Soğuk snare','Soğuk forseps','Sıcak snare','Soğuk EMR','Sıcak EMR','Piecemeal EMR','Yalnız biyopsi','Rezeksiyon yapılmadı']),
+one('blok','Bütünlük',['En blok','Piecemeal'],{w:i=>i.rez&&!['Yalnız biyopsi','Rezeksiyon yapılmadı','Piecemeal EMR','Soğuk forseps'].includes(i.rez)}),
+one('tam','Rezeksiyon sonucu',['Tam','Rezidü şüphesi','Değerlendirilemedi'],{w:i=>i.rez&&!['Yalnız biyopsi','Rezeksiyon yapılmadı'].includes(i.rez)}),
+num('klips','Klips (adet)',{pre:['1','2','3','4']}),yn('tat','Tatuaj'),yn('fotoL','Fotoğrafla belgelendi')]},
+{g:'Biyopsi',f:[
+yn('ibhBx','Proktit / kolit için segmental biyopsi (ayrı kaplarda)'),
+txt('bx','Diğer biyopsi',{ph:'yer, adet, kap no'})]},
+{g:'Girişim',f:[many('hemo','Hemostaz',HEMO,{d:['Yok'],ex:1}),txt('girNot','Diğer girişim',{ph:'örn. balon dilatasyonu'})]},
+tail('sigmo')]};
+P.ercp={name:'ERCP',groups:[head('ercp'),
+{g:'Profilaksi ve pozisyon',f:[
+one('poz','Pozisyon',['Prone','Sol lateral','Supin'],{d:'Prone'}),
+one('nsaid','Rektal NSAİİ',['İndometazin 100 mg','Diklofenak 100 mg','Verilmedi'],{d:'İndometazin 100 mg'}),
+yn('lr','Laktatlı Ringer ile hidrasyon'),
+yn('abx','Profilaktik antibiyotik verildi')]},
+{g:'Anatomi ve papilla',f:[
+one('anat','Anatomi',['Normal anatomi','Billroth II','Roux-en-Y','Whipple sonrası'],{d:'Normal anatomi'}),
+one('hara','Papilla (Haraldsson)',['Tip 1, düzenli','Tip 2, küçük','Tip 3, çıkıntılı / sarkık','Tip 4, kıvrımlı / sırtlı']),
+many('pap','Papilla çevresi',['Özellik yok','Periampüller divertikül kenarında','Divertikül içinde','Önceki sfinkterotomi mevcut','Papilla tümörü şüphesi','Pürülan akım'],{d:['Özellik yok'],ex:1})]},
+{g:'Kanülasyon',f:[
+one('hedef','Hedef',['Biliyer','Pankreatik','Biliyer ve pankreatik']),
+one('kan','Kanülasyon',['Kolay','Zor','Başarısız']),
+many('kanTek','Teknik',['Kılavuz tel eşliğinde sfinkterotom','Çift tel tekniği','Pankreatik stent eşliğinde','Rendezvous'],{w:s=>s.kan!=='Başarısız'}),
+one('prekat','Prekat',['Yapılmadı','İğne uçlu papillotomi','Fistülotomi','Transpankreatik sfinkterotomi']),
+num('kanSure','Kanülasyon süresi (dk)',{pre:['5','10','15','20'],w:s=>s.kan&&s.kan!=='Kolay'}),
+num('temas','Papilla teması (sayı)',{pre:['3','5','8','10'],w:s=>s.kan&&s.kan!=='Kolay'}),
+num('pdKan','İstemsiz pankreatik kanal geçişi (sayı)',{pre:['0','1','2','3'],w:s=>s.kan&&s.kan!=='Kolay'})]},
+{g:'Kolanjiogram',f:[
+num('kc','Koledok çapı (mm)',{pre:Array.from({length:17},(_,i)=>String(i+6))}),
+one('dolum','Dolum defekti',['Yok','Tek taş','Multipl taş','Sludge','Pnömobili']),
+num('tasMm','En büyük taş (mm)',{pre:['5','8','10','15','20'],w:s=>/taş/.test(s.dolum)}),
+one('darlik','Darlık',['Yok','Distal koledok','Orta koledok','Hiler, Bismuth I','Hiler, Bismuth II','Hiler, Bismuth IIIa','Hiler, Bismuth IIIb','Hiler, Bismuth IV','Anastomoz']),
+num('darMm','Darlık uzunluğu (mm)',{pre:['5','10','20','30'],w:s=>s.darlik&&s.darlik!=='Yok'}),
+one('darKar','Darlık görünümü',['Malign görünümlü','Benign görünümlü'],{w:s=>s.darlik&&s.darlik!=='Yok'}),
+one('ihd','İntrahepatik dilatasyon',['Yok','Hafif','Belirgin']),
+one('sk','Safra kesesi',['Doldu','Dolmadı','Kolesistektomili']),
+one('kacak','Kaçak',['Yok','Sistik güdük','Luschka kanalı','Ana safra yolu']),
+txt('pgram','Pankreatogram',{ph:'yapıldıysa bulgu'})]},
+{g:'Yapılan işlemler',f:[
+one('est','Biliyer sfinkterotomi',['Yapılmadı','Küçük','Orta','Geniş']),
+num('epbd','Papiller büyük balon dilatasyonu (mm)',{pre:['10','12','15','18']}),
+yn('balon','Balon ile taş / sludge ekstraksiyonu'),
+yn('basket','Basket ile taş ekstraksiyonu'),
+yn('ml','Mekanik litotripsi'),
+yn('chol','Kolanjioskopi eşliğinde litotripsi'),
+one('temiz','Safra yolu temizliği',['Tam, oklüzyon kolanjiogramı normal','İnkomplet'],{w:s=>s.balon||s.basket||s.ml||s.chol}),
+yn('dil','Darlık balon dilatasyonu'),
+one('stTip','Biliyer stent',['Yok','Plastik düz','Plastik çift pigtail','Tam kaplı SEMS','Kısmen kaplı SEMS','Kaplı olmayan SEMS']),
+one('stCap','Stent çapı',['7 Fr','8,5 Fr','10 Fr','8 mm','10 mm'],{w:s=>s.stTip&&s.stTip!=='Yok'}),
+num('stUz','Stent uzunluğu (cm)',{pre:['5','7','9','10','12'],w:s=>s.stTip&&s.stTip!=='Yok'}),
+one('stYer','Stent konumu',['Koledok','Sağ hepatik kanal','Sol hepatik kanal','Bilateral hepatik kanallar'],{w:s=>s.stTip&&s.stTip!=='Yok'}),
+yn('pdStent','Profilaktik pankreatik stent (5 Fr)'),
+yn('stCik','Eski stent çıkarıldı'),
+yn('fircha','Fırça sitolojisi'),yn('bxE','Endobiliyer biyopsi'),
+yn('drenaj','Kontrast ve safranın serbest drenajı izlendi',{d:true}),
+num('floro','Floroskopi süresi (dk)',{pre:['2','5','10']})]},
+tail('ercp')]};
+
+P.esd={name:'ESD',groups:[head('esd'),
+{g:'Lezyon',f:[
+one('org','Organ',['Özofagus','Mide','Duodenum','Kolon','Rektum'],{d:'Mide'}),
+txt('yerE','Yerleşim',{ph:'örn. antrum küçük kurvatür / anal girimden 8 cm'}),
+num('mmE','Boyut (mm)',{pre:['10','15','20','30','40','50']}),one('parisE','Paris',PARIS_K),
+one('jnetE','JNET',['JNET 1','JNET 2A','JNET 2B','JNET 3'],{w:s=>s.org==='Kolon'||s.org==='Rektum'}),
+txt('yuzey','Yüzey değerlendirmesi',{ph:'sınır çizgisi, mikrovasküler / mikroyüzey patern'}),
+one('fib','Submukozal fibrozis',['Yok (F0)','Hafif (F1)','Belirgin (F2)'])]},
+{g:'Teknik',f:[
+one('enj','Enjeksiyon',['SF + indigo karmin','Hiyaluronik asit karışımı','Gliserol karışımı'],{d:'SF + indigo karmin'}),
+many('bicak','Bıçak ve aletler',['DualKnife J','ITknife nano','HookKnife','FlushKnife','ClutchCutter','Coagrasper']),
+one('strat','Strateji',['Konvansiyonel','Tünel','Cep (pocket-creation)'],{d:'Konvansiyonel'}),
+one('trak','Traksiyon',['Yok','Klips + ip','Klips + halka'],{d:'Yok'}),
+one('blokE','Rezeksiyon',['En blok','Piecemeal'],{d:'En blok'}),
+one('r0','Makroskopik',['Tam rezeksiyon','Rezidü şüphesi'],{d:'Tam rezeksiyon'}),
+num('sureE','İşlem süresi (dk)',{pre:['30','60','90','120']}),txt('ornek','Pinlenmiş örnek (mm × mm)'),
+yn('proflak','Defektteki damarlara profilaktik koagülasyon',{d:true}),
+one('mp','Muskularis propria',['Hasar yok','Hasar, klipslendi','Perforasyon, endoskopik kapatıldı'],{d:'Hasar yok'}),
+one('kapat','Defekt kapatma',['Kapatılmadı','Klipslerle','Klips + endoloop','OTSC','Endoskopik sütür'],{d:'Kapatılmadı'})]},
+tail('esd')]};
+
+const ulc=(yer,mm,say,f,tan)=>{const pl=say==='Multipl'?'multipl ülserler':say==='2 adet'?'2 adet ülser':'ülser';const sz=nz(mm)?(mm==='Milimetrik'?'milimetrik':(say&&say!=='Tek'?'en büyüğü ':'')+mmT(mm)+' çaplı'):'';
+ return {t:uf((yer?yer+' yerleşimli ':'')+(sz?sz+' ':'')+pl+' izlendi'+(tan&&tan.length?', '+lf(j(tan)):'')+(f?' (Forrest '+f+')':'')+'.'),d:pl+(sz||f?' ('+[sz,f?'Forrest '+f:''].filter(Boolean).join(', ')+')':'')}};
+const gInf=a=>Array.isArray(a)&&a.some(x=>['Hiperemik','Ödemli','Eritemli','Eroziv','Nodüler'].includes(x));
+const mukTxt=a=>{const m={Hiperemik:'hiperemik',Ödemli:'ödemli',Eritemli:'eritemli',Eroziv:'yer yer erozyonlu',Nodüler:'nodüler','Atrofik görünüm':'atrofik'};return j(a.filter(x=>m[x]).map(x=>m[x]))};
+
+function init(p){const s={reps:{}};for(const g of P[p].groups){if(g.rep){s.reps[g.rep]=[];continue}for(const f of g.f)s[f.id]=Array.isArray(f.d)?[...f.d]:f.d}return s}
+function newItem(g){const o={};for(const f of g.f)o[f.id]=Array.isArray(f.d)?[...f.d]:f.d;return o}
+
+function headSecs(s,p){const R=[];
+const e=[j(s.endik),s.endikNot].filter(Boolean).map(dot).join(' ');R.push(['Endikasyon',e]);
+const ai=s.at&&s.at!=='Kullanmıyor'&&s.atIlac&&s.atIlac.length?' ('+j(s.atIlac)+')':'',at={'Kullanmıyor':'Antitrombotik kullanmıyor','İşlem öncesi kesildi':'Antitrombotik tedavi'+ai+' işlem öncesi kesildi','Devam ediyor':'Antitrombotik tedavi'+ai+' devam ediyor'}[s.at];
+R.push(['Ön değerlendirme',[s.asa,s.onam?'Yazılı aydınlatılmış onam alındı':'',at?at+(s.atNot?' ('+s.atNot+')':''):''].filter(Boolean).map(dot).join(' ')]);
+{const up=UPG(p,s)&&s.lido,lead=up?'Orofarengeal lidokain sprey ile topikal anestezi sonrası ':'';let t='';
+ if(s.oda==='Anestezili oda')t='Anestezi ekibi eşliğinde sedasyon altında işlem yapıldı.'+(s.ilac?' Kullanılan ilaçlar: '+dot(s.ilac):'');
+ else if(s.oda==='Anestezisiz oda'){const d=(s.ilacA||[]).map(x=>{const n=x===SIL[0]?'midazolam (Dormicum)':'meperidin (Aldolan)',m=x===SIL[0]?s.mdz:s.mep;return n+(nz(m)?' '+m+' mg':'')});
+  t=d.length?uf(lead+'IV '+j(d)+' ile sedasyon altında işlem yapıldı.'):up?'Orofarengeal lidokain sprey ile topikal anestezi altında işlem yapıldı.':''}
+ else if(s.oda==='Sedasyonsuz')t=up?'Orofarengeal lidokain sprey ile topikal anestezi altında, sedasyonsuz işlem yapıldı.':'Sedasyonsuz işlem yapıldı.';
+ R.push(['Premedikasyon',t])}
+R.push(['Cihaz',dot(s.cihaz)+(s.co2?' CO2 insuflasyonu kullanıldı.':'')]);return R}
+const HR=['Ia','Ib','IIa','IIb'];
+const EM=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
+function miss(p,s){const M=[],r=s.reps||{},q=(k,l,v)=>{if(EM(v===undefined?s[k]:v))M.push([k,l])};
+ q('endik','Endikasyon');q('oda','Oda');q('asa','ASA');q('at','Antitrombotik');if(s.at&&s.at!=='Kullanmıyor')q('atIlac','Kullandığı antitrombotik');
+ if(p==='ogd'&&!oBlk(s)){q('zc','Z çizgisi (ön dişlerden cm)');q('kc','Diyafram krusu (ön dişlerden cm)');if(s.retro&&s.les!=='Skobu sıkı sarıyor')q('hill','Hill derecesi');}
+ if(p==='ercp'){q('hara','Papilla (Haraldsson)');q('hedef','Kanülasyon hedefi');q('kan','Kanülasyon');q('prekat','Prekat');if(s.kan&&s.kan!=='Başarısız')q('kanTek','Kanülasyon tekniği');if(s.kan&&s.kan!=='Kolay'){q('kanSure','Kanülasyon süresi');q('temas','Papilla teması');q('pdKan','İstemsiz pankreatik kanal geçişi')}if(s.kan!=='Başarısız'){q('kc','Koledok çapı');q('dolum','Dolum defekti');if(/taş/.test(s.dolum))q('tasMm','En büyük taş');q('darlik','Darlık');if(s.darlik&&s.darlik!=='Yok'){q('darMm','Darlık uzunluğu');q('darKar','Darlık görünümü')}q('ihd','İntrahepatik dilatasyon');q('sk','Safra kesesi');q('kacak','Kaçak');q('est','Biliyer sfinkterotomi');q('stTip','Biliyer stent');if(s.stTip&&s.stTip!=='Yok'){q('stCap','Stent çapı');q('stUz','Stent uzunluğu');q('stYer','Stent konumu')}if(s.balon||s.basket||s.ml||s.chol)q('temiz','Safra yolu temizliği')}}
+ if(p==='kolon'&&!kBlk(s)){q('ulasK','Ulaşılan nokta');const CK=['Çekum','Terminal ileum','Anastomoz'];if(s.ulasK&&!CK.includes(s.ulasK))q('neden','Çekuma ulaşılamama nedeni');if(CK.includes(s.ulasK))q('cekilme','Çekilme süresi')}
+ if(p==='kolon'){const ne=bNE(s);[['bR','Boston: sağ kolon','R'],['bT','Boston: transvers kolon','T'],['bL','Boston: sol kolon','L']].forEach(([k,l,c])=>{if(!ne.includes(c))q(k,l)})}
+ if(p==='ogd'){
+  if(has(s.oz,'Özofajit'))q('la','Özofajit: Los Angeles evresi');
+  if(has(s.oz,'Barrett özofagusu')){q('bC','Barrett: Prag C');q('bM','Barrett: Prag M')}
+  if(has(s.oz,'Varis'))q('varis','Varis: boyut (F1–F3)');
+  if(has(s.oz,'Kitle')){q('kitleOzGor','Özofagus kitlesi: görünüm');q('kitleOzCev','Özofagus kitlesi: lümen çevresi');q('kitleOzGec','Özofagus kitlesi: skop geçişi')}
+  if(!oBlk(s)){
+   if(has(s.mDiger,'Ülser')){q('ulYer','Mide ülseri: yer');q('ulMm','Mide ülseri: boyut');q('forrest','Mide ülseri: Forrest')}
+   if(has(s.mDiger,'Kitle')){q('kitleMYer','Mide kitlesi: yer');q('kitleMGor','Mide kitlesi: görünüm');q('kitleMCev','Mide kitlesi: lümen çevresi');q('kitleMGec','Mide kitlesi: skop geçişi')}
+   if(!mBlk(s)&&s.ulas!=='Mide'&&has(s.bulbus,'Ülser')){q('dUlMm','Bulbus ülseri: boyut');q('dForrest','Bulbus ülseri: Forrest')}}
+  (r.lez||[]).forEach((x,i)=>{const n='Lezyon '+(i+1)+': ';[['yer','yer'],['mm','boyut'],['paris','Paris']].forEach(([k,l])=>{if(EM(x[k]))M.push(['lez.'+i+'.'+k,n+l])})})}
+ if(p==='kolon'||p==='sigmo'){
+  if(has(s.kB,'Kitle')){q('kitleSeg','Kitle: yer');q('kitleGor','Kitle: görünüm');q('kitleCev','Kitle: lümen çevresi');q('kitleGec','Kitle: skop geçişi')}
+  if(has(s.kB,'İç hemoroid'))q('hemEvre','Hemoroid: evre');
+  if(has(s.kB,'İBH bulguları')&&s.ibh==='Ülseratif kolit')q('mayo','Ülseratif kolit: Mayo skoru');
+  (r.pol||[]).forEach((x,i)=>{const n='Polip '+(i+1)+': ';[['seg','segment'],['mm','boyut'],['paris','Paris']].forEach(([k,l])=>{if(EM(x[k]))M.push(['pol.'+i+'.'+k,n+l])})})}
+ return M}
+function bxAny(p,s){const r=s.reps||{};
+ if(p==='ogd')return !!((s.mBx&&s.mBx!=='Biyopsi alınmadı')||(s.kitleOzBx&&has(s.oz,'Kitle'))||(s.kitleMBx&&has(s.mDiger,'Kitle'))||s.d2bx||s.bxNot||(s.seattle&&has(s.oz,'Barrett özofagusu'))||(r.lez||[]).some(x=>x.islem&&x.islem!=='Yalnız izlendi'));
+ if(p==='kolon'||p==='sigmo')return !!(s.random||s.ibhBx||s.bx||(s.kitleBx&&has(s.kB,'Kitle'))||(r.pol||[]).some(x=>x.rez&&x.rez!=='Rezeksiyon yapılmadı'));
+ if(p==='ercp')return !!(s.fircha||s.bxE);
+ return p==='esd'}
+function ppiOneri(p,s){if(p!=='ogd')return [];const o=[];
+ const gU=has(s.mDiger,'Ülser'),dU=s.ulas!=='Mide'&&has(s.bulbus,'Ülser'),eso=has(s.oz,'Özofajit'),cd=eso&&(s.la==='C'||s.la==='D');
+ if((gU&&HR.includes(s.forrest))||(dU&&HR.includes(s.dForrest)))o.push('Endoskopik hemostaz sonrası yüksek doz PPI 72 saat (örn. 80 mg IV bolus, ardından 8 mg/saat infüzyon), sonra 14. güne kadar günde iki doz PPI');
+ const w=gU||eso?8:dU?4:0;
+ if(w)o.push((o.length?'Sonrasında s':'S')+'tandart doz PPI günde tek doz, kahvaltıdan 30–60 dk önce, toplam '+w+' hafta');
+ if(cd)o.push('8 hafta sonra iyileşme ve Barrett özofagusu açısından kontrol endoskopi','Ardından süresiz idame PPI tedavisi');
+ if(has(s.oz,'Barrett özofagusu'))o.push('Barrett özofagusu nedeniyle süresiz günde tek doz PPI');
+ return o}
+function tailSecs(s,D,p){const R=[];
+const k=s.komp.filter(x=>x!=='Yok');
+R.push(['Komplikasyon',k.length?[dot(j(k)),dot(s.kompNot)].filter(Boolean).join(' '):(has(s.komp,'Yok')?'İşlem sırasında komplikasyon gelişmedi.':dot(s.kompNot))]);
+const d=[...D];if(s.sonucEk)d.push(s.sonucEk.replace(/\.$/,''));
+const dd=d.map(uf);R.push(['Tanı',dd.length>1&&dd.some(x=>/[,;]/.test(x))?dd.map((x,i)=>(i+1)+'. '+x).join('\n'):dd.join(', '),'tani']);
+let o=[...s.oneri];if(bxAny(p,s)){if(!o.some(x=>/patoloji/i.test(x)))o.unshift('Patoloji sonucu ile poliklinik kontrolü')}else o=o.filter(x=>x!=='Patoloji sonucu ile poliklinik kontrolü');
+o.push(...ppiOneri(p,s).filter(x=>!o.includes(x)));if(s.oneriNot)o.push(s.oneriNot.replace(/\.$/,''));
+R.push(['Öneri',o.map(uf).join('\n')]);
+R.push(['Ek not',dot(s.ekNot)]);return R}
+
+const B={};
+B.ogd=s=>{const R=[],D=[];
+let q=[];q.push(s.aclik==='Yeterli'?'Açlık yeterli.':s.aclik?'Açlık yetersiz, midede gıda artığı mevcuttu.':'');
+if(s.gor)q.push('Mukozal görünürlük '+lf(s.gor)+'.');
+const OB=oBlk(s),MB=mBlk(s);
+if(OB)q.push('İnceleme özofagusta tıkayıcı lezyon düzeyinde sonlandırıldı.');else if(MB)q.push('İnceleme midede tıkayıcı lezyon düzeyinde sonlandırıldı.');
+else if(s.ulas&&s.ulas!=='Duodenum 2. kısım')q.push('İnceleme '+lf(s.ulas)+' düzeyinde sonlandırıldı.');
+if(nz(s.sure))q.push('İnceleme süresi '+s.sure+' dk.');
+if(nz(s.foto))q.push('Anatomik işaret noktaları ve bulgular '+s.foto+' fotoğraf ile belgelendi.');
+R.push(['İnceleme',q.filter(Boolean).join(' ')]);
+R.push(['Bulgular','','hdr']);
+const L=s.reps.lez,ly=new Set(L.map(x=>x.yer).filter(Boolean));
+// özofagus
+let o=[];const oz=s.oz;
+if((has(oz,'Normal')||!oz.length)&&!ly.has('Özofagus'))o.push('Lümen, mukoza ve damar yapısı normal.');
+if(has(oz,'Özofajit')){o.push('Distal özofagusta Los Angeles '+(s.la||'…')+' ile uyumlu mukozal kırıklar izlendi.');D.push('Los Angeles '+(s.la||'…')+' reflü özofajit')}
+if(has(oz,'Barrett özofagusu')){const p='Prag C'+(nz(s.bC)?s.bC:'…')+' M'+(nz(s.bM)?s.bM:'…');o.push('Z çizgisinin proksimaline uzanan, Barrett özofagusu ile uyumlu somon renkli mukoza izlendi ('+p+').'+(s.seattle?' Seattle protokolüne göre biyopsi alındı.':''));D.push('Barrett özofagusu ('+p+')')}
+if(has(oz,'Varis')){const v=s.varis?lf(s.varis.replace(/ \(.*\)/,''))+' ('+s.varis.match(/\((.*)\)/)[1]+')':'';o.push('Özofagusta '+(v?v+' ':'')+'varisler izlendi; kırmızı renk işareti '+(s.kirmizi?'mevcut':'yok')+'.'+(nz(s.bant)?' '+s.bant+' adet band ligasyonu uygulandı.':''));D.push('Özofagus varisi'+(v?', '+v:'')+(s.kirmizi?', kırmızı renk işareti +':''))}
+if(has(oz,'Kandida')){o.push('Kandida özofajiti ile uyumlu beyaz plaklar izlendi.');D.push('Kandida özofajiti')}
+if(has(oz,'Halka / web')){o.push('Halka / web izlendi.');D.push('Özofageal halka / web')}
+if(has(oz,'Darlık')){o.push('Darlık izlendi'+(s.darlik?': '+s.darlik:'')+'.');D.push('Özofagus darlığı')}
+if(has(oz,'Kitle')){o.push(kitT('',s.kitleOzGor,s.kitleOzCev,s.kitleOz)+kGc(s.kitleOzGec)+(s.kitleOzBx?' Kitleden biyopsiler alındı.':''));D.push('Özofagus kitlesi'+kdx(s.kitleOzGor,s.kitleOzCev,OB,s.kitleOz))}
+if(has(oz,'Divertikül')){o.push('Divertikül izlendi.');D.push('Özofagus divertikülü')}
+if(OB)o.push('Tıkayıcı lezyon nedeniyle lezyon distali, mide ve duodenum değerlendirilemedi.');
+const zc=!OB&&nz(s.zc),kc=!OB&&nz(s.kc);
+if(zc&&kc&&+s.kc!==+s.zc)o.push('Z çizgisi ön dişlerden '+s.zc+' cm\'de, diyafram krusu '+s.kc+' cm\'de.');
+else if(zc)o.push('Gastroözofageal bileşke (Z çizgisi)'+(kc?' ve hiatus':'')+' ön dişlerden '+s.zc+' cm\'de.');
+else if(kc)o.push('Hiatus ön dişlerden '+s.kc+' cm\'de.');
+let hcm=s.hhCm;if(!nz(hcm)&&zc&&kc&&(+s.kc-+s.zc)>0)hcm=String(+s.kc-+s.zc);
+if(!OB&&s.hh&&s.hh!=='Yok'){const t=s.hh==='Kayma tipi'?'kayma tipi':'paraözofageal / mikst tip';o.push(uf((nz(hcm)?hcm+' cm ':'')+t+' hiatal herni izlendi.'));D.push((nz(hcm)?hcm+' cm ':'')+t+' hiatal herni')}
+else if(s.hh==='Yok'&&!OB)o.push('Hiatal herni izlenmedi.');
+if(s.ozNot)o.push(dot(s.ozNot));
+R.push(['Özofagus',o.join(' ')]);
+// segmentlerdeki odak bulgular
+const A=s.antrum,K=s.korpus,F=s.fundus,sid=s.gSid?lf(s.gSid)+' ':'',md=s.mDiger;
+const aN=has(A,'Normal')||!A.length,kN=has(K,'Normal')||!K.length,fN=has(F,'Normal')||!F.length,fM=mukTxt(F);
+const FS=new Set(['Kardiya','Fundus','Korpus','Antrum'].filter(x=>ly.has(x)));
+if(has(md,'Ülser')){const y={Kardiya:'Kardiya',Fundus:'Fundus','Korpus küçük kurvatür':'Korpus','Korpus büyük kurvatür':'Korpus',Antrum:'Antrum',Prepilorik:'Antrum'}[s.ulYer];if(y)FS.add(y)}
+if(has(md,'GAVE'))FS.add('Antrum');
+if(has(md,'Portal hipertansif gastropati')){FS.add('Fundus');FS.add('Korpus')}
+const MO=['Kardiya','Fundus','Korpus','Antrum'],my={Kardiya:'Kardiya',Fundus:'Fundus',Korpus:'Korpus',Angulus:'Korpus',Antrum:'Antrum',Prepilorik:'Antrum'}[s.kitleMYer];
+if(has(md,'Kitle')&&my){FS.add(my);if(MB)MO.slice(MO.indexOf(my)).forEach(x=>FS.add(x))}
+const unk=(has(md,'Kitle')&&!my)||has(md,'Subepitelyal lezyon')||(has(md,'Polip / lezyon')&&!L.length);
+const kaOK=!unk&&!fM&&!FS.has('Kardiya'),fuOK=!unk&&!fM&&!has(F,'Fundik varis')&&!FS.has('Fundus'),koOK=!unk&&kN&&!FS.has('Korpus'),anOK=!unk&&aN&&!FS.has('Antrum');
+if(!OB){
+// retrofleksiyon
+if(s.retro){let r=[];if(kaOK)r.push('Kardiya doğal görünümde.');
+ const hv=s.hill||(s.les==='Skobu sıkı sarıyor'?'I':''),hl=hv?' (Hill '+hv+')':'';
+ const l={'Skobu sıkı sarıyor':'Alt özofagus sfinkteri endoskopu tam olarak sarıyor','Skobu gevşek sarıyor':'Alt özofagus sfinkteri endoskopu gevşek sarıyor','Açık':'Gastroözofageal bileşke açık'}[s.les];
+ if(l)r.push(l+hl+'.');else if(s.hill)r.push('Hill '+s.hill+'.');
+ if(s.hill==='III'||s.hill==='IV')D.push(s.les==='Skobu gevşek sarıyor'||s.les==='Açık'?'LES gevşekliği'+hl:'Hill '+s.hill+' gastroözofageal valv');
+ R.push(['Retrofleksiyon',r.join(' ')])}
+// mide
+let m=[];const ic=s.icerik;
+if(has(ic,'Sekresyon normal')||!ic.length)m.push('Sekresyon volümü ve vasfı normal.');
+if(has(ic,'Sekresyon artmış'))m.push('Sekresyon volümü artmış.');
+if(has(ic,'Girişte safra')){m.push('Girişte bir miktar safra mevcuttu.');D.push('Duodenogastrik safra reflüsü')}
+if(has(ic,'Gıda artığı'))m.push('Midede gıda artığı mevcuttu.');
+const nm=[!s.retro&&kaOK?'Kardiya':'',fuOK?'Fundus':'',koOK?'Korpus':'',anOK?'Antrum':''].filter(Boolean);
+if(nm.length)m.push(j(nm.map((x,i)=>i?lf(x):x))+' mukozası ve damar yapısı normal.');
+if(fM)m.push('Fundus ve kardiya mukozası '+fM+' görünümde.');
+if(has(F,'Fundik varis')){m.push('Fundusta fundik varis izlendi.');D.push('Fundik varis')}
+if(!kN&&mukTxt(K))m.push('Korpus mukozası '+mukTxt(K)+' görünümde.');
+if(!aN&&mukTxt(A))m.push('Antrum mukozası '+mukTxt(A)+' görünümde.');
+if(!(aN&&kN&&fN)){const ai=gInf(A),ki=gInf(K);
+ if(ai&&ki)D.push(sid+(has(A,'Eroziv')||has(K,'Eroziv')?'eroziv ':'')+'pangastrit');
+ else if(ai)D.push(sid+(has(A,'Eroziv')?'eroziv ':'')+(has(A,'Nodüler')?'nodüler ':'')+'antral gastrit');
+ else if(ki)D.push(sid+(has(K,'Eroziv')?'eroziv ':'')+'korpus gastriti');
+ if(has(A,'Atrofik görünüm')||has(K,'Atrofik görünüm'))D.push('Atrofik gastrit şüphesi')}
+if(has(md,'Ülser')){const u=ulc(s.ulYer,s.ulMm,s.ulSay,s.forrest,s.ulTan);m.push(u.t);D.push((s.ulYer||'Mide')+' yerleşimli '+u.d)}
+if(has(md,'Kitle')){m.push(kitT(MLOC[s.kitleMYer]||'Midede',s.kitleMGor,s.kitleMCev,s.kitleM)+kGc(s.kitleMGec)+(s.kitleMBx?' Kitleden biyopsiler alındı.':'')+(MB?' Tıkayıcı lezyon nedeniyle lezyon distali, pilor ve duodenum değerlendirilemedi.':''));D.push((s.kitleMYer?s.kitleMYer+' yerleşimli mide kitlesi':'Mide kitlesi')+kdx(s.kitleMGor,s.kitleMCev,MB,s.kitleM))}
+if(has(md,'Portal hipertansif gastropati')){m.push('Portal hipertansif gastropati ile uyumlu mozaik patern izlendi.');D.push('Portal hipertansif gastropati')}
+if(has(md,'GAVE')){m.push('Antrumda GAVE ile uyumlu çizgisel vasküler ektaziler izlendi.');D.push('GAVE')}
+if(has(md,'Subepitelyal lezyon')){m.push('Subepitelyal lezyon izlendi'+(s.sel?': '+s.sel:'')+'.');D.push('Midede subepitelyal lezyon')}
+if(has(md,'Polip / lezyon')&&!L.length)m.push('Polip / lezyon izlendi.');
+if(s.peri)m.push('Peristaltizm tetkik esnasında izlendi.');
+if(s.mNot)m.push(dot(s.mNot));
+R.push(['Mide',m.filter(Boolean).join(' ')]);
+if(!MB){
+R.push(['Pilorik kanal',{'Normal genişlik ve formda':'Doğal.','Deforme':'Deforme.','Stenotik, geçilemedi':'Stenotik, skop ile geçilemedi.'}[s.pilor]||'']);
+if(s.pilor==='Stenotik, geçilemedi')D.push('Pilor stenozu');
+// duodenum
+if(s.ulas!=='Mide'){let d=[];const b=s.bulbus;
+ if((has(b,'Normal')||!b.length)){if(!ly.has('Bulbus'))d.push('Bulbus forme, mukoza normal.')}
+ else{const t=mukTxt(b);if(t){d.push('Bulbus mukozası '+t+' görünümde.');D.push((has(b,'Eroziv')?'Eroziv ':'')+'bulbit')}
+  if(has(b,'Ülser')){const u=ulc('Bulbus',s.dUlMm,s.dUlSay,s.dForrest);d.push(u.t);D.push('Bulbus yerleşimli '+u.d)}
+  if(has(b,'Deforme')){d.push('Bulbus deforme.');D.push('Bulbus deformitesi')}}
+ let e=[];
+ if(s.ulas==='Duodenum 2. kısım'){const x=s.d2;
+  if(has(x,'Normal')||!x.length){if(!ly.has('Duodenum 2. kısım'))e.push('Mukoza normal.')}
+  else{if(has(x,'Duodenit')){e.push('Mukoza hiperemik ve ödemli.');D.push('Duodenit')}
+   if(has(x,'Villus atrofisi şüphesi (scalloping)')){e.push('Plikalarda silinme ve scalloping görünümü izlendi.');D.push('Duodenumda villus atrofisi şüphesi')}
+   if(has(x,'Divertikül')){e.push('Divertikül izlendi.');D.push('Duodenum divertikülü')}
+   if(has(x,'Lezyon'))e.push('Lezyon izlendi.')}}
+ if(s.dNot)(s.ulas==='Duodenum 2. kısım'?e:d).push(dot(s.dNot));
+ R.push(['Bulbar duodenum',d.join(' ')]);
+ if(e.length)R.push(['Duodenum ikinci kıta',e.join(' ')])}
+}}
+// lezyonlar
+const IS={'Biyopsi':'biyopsi alındı','Soğuk snare polipektomi':'soğuk snare ile polipektomi yapıldı','Sıcak snare polipektomi':'sıcak snare ile polipektomi yapıldı','Yalnız izlendi':'girişim yapılmadı'};
+const isl=x=>x.islem==='Submukozal enjeksiyon + snare (EMR)'?'submukozal enjeksiyon ile kaldırılarak '+(x.snare?lf(x.snare)+' ':'')+'snare ile rezeke edildi (EMR)':IS[x.islem]||'';
+if(L.length){R.push(['Polip / lezyon',L.map((x,i)=>(L.length>1?(i+1)+') ':'')+uf([x.yer?x.yer+' yerleşimli':'',nz(x.mm)?mmT(x.mm):'',pz(x.paris),x.oz].filter(Boolean).join(', '))+' polipoid lezyon'+(x.islem?'; '+isl(x):'')+'.'+(nz(x.klips)?' '+x.klips+' adet klips uygulandı.':'')+(x.fotoL?' Fotoğrafla belgelendi.':'')).join('\n')]);
+ L.forEach(x=>D.push([x.yer||'Mide',nz(x.mm)?mmT(x.mm):'',pz(x.paris)].filter(Boolean).join(' ')+' polipoid lezyon'+(x.islem&&x.islem!=='Yalnız izlendi'?' ('+(x.islem==='Biyopsi'?'biyopsi':x.islem==='Submukozal enjeksiyon + snare (EMR)'?'EMR':lf(x.islem))+')':'')))}
+// biyopsi
+let bx=[];
+bx.push({'Sadece antrumdan':'Antrumdan biyopsi alındı.','Antrum ve korpustan':'Antrum ve korpustan biyopsi alındı.','Güncellenmiş Sydney (antrum 2 + insisura 1 / korpus 2)':'Güncellenmiş Sydney protokolüne göre antrum (2) ve insisura angularis (1) biyopsileri bir kapta, korpus (2) biyopsileri ayrı kapta gönderildi.'}[s.mBx]||'');
+if(s.d2bx)bx.push('Çölyak hastalığı açısından bulbustan ve duodenum ikinci kısmından biyopsiler alındı.');
+if(s.bxNot)bx.push(dot(s.bxNot));
+R.push(['Biyopsi',bx.filter(Boolean).join(' ')]);
+const h=s.hemo.filter(x=>x!=='Yok');
+R.push(['Girişim',[h.length?j(h)+' ile hemostaz sağlandı.':'',dot(s.girNot)].filter(Boolean).join(' ')]);
+if(!D.length)D.push('Normal özofagogastroduodenoskopi');
+return [R,D]};
+
+B.peg=s=>{const R=[],D=[];R.push(['Bulgular','','hdr']);if(s.onOgd)R.push(['Ön gastroskopi',dot(s.onOgd)]);let t=['PEG, pull-through (Ponsky) tekniği ile uygulandı.'];
+if(s.abx&&s.abx!=='Verilmedi')t.push(s.abx==='Mevcut antibiyotik tedavisi altında'?'Hasta mevcut antibiyotik tedavisi altındaydı.':'Profilaktik antibiyotik olarak işlem öncesi '+s.abx+' verildi.');
+t.push('Mide hava ile distande edildi.');
+const yer=[s.trans?'transilluminasyon':'',s.parmak?'parmak basısının endoskopik olarak görülmesi':''].filter(Boolean);
+t.push((yer.length?uf(j(yer))+' ile ':'')+'uygun giriş yeri '+lf(s.bolge||'sol üst kadran')+'da belirlendi'+(s.hedef?'; mide tarafında '+lf(s.hedef)+' hedeflendi':'')+'.');
+t.push((s.lok?'Cilt antisepsisi ve lidokain ile lokal anestezi sonrası ':'')+(s.safe?'güvenli yol testi ile ':'')+'mideye girildi.'); t[t.length-1]=uf(t[t.length-1]);
+t.push('Kanül içinden geçirilen kılavuz tel endoskopik snare ile yakalanarak ağızdan dışarı alındı.');
+t.push((s.fr||'')+' '+(s.marka?s.marka+' ':'')+'PEG tüpü kılavuz tele bağlanarak pull-through yöntemi ile karın duvarından dışarı çekildi.');t[t.length-1]=uf(t[t.length-1].trim());
+if(s.ikinci)t.push('İkinci geçişte iç tespit pedinin mide duvarına aşırı gerilim olmadan oturduğu görüldü.');
+t.push('Dış tespit pedi'+(nz(s.cm)?' ciltte '+s.cm+' cm işaretinde':'')+(s.gerilim?' gerilimsiz olarak sabitlendi; tüp serbestçe dönmekteydi.':' sabitlendi.'));
+R.push(['İşlem',t.join(' ')]);
+D.push('Pull-through tekniği ile '+(s.fr?s.fr+' ':'')+'PEG yerleştirildi');
+return [R,D]};
+
+const REZ={'Soğuk snare':['Soğuk snare ile',''],'Soğuk forseps':['Soğuk forseps ile',''],'Sıcak snare':['Sıcak snare ile',''],'Soğuk EMR':['Submukozal enjeksiyon ile kaldırılarak soğuk snare ile',' (soğuk EMR)'],'Sıcak EMR':['Submukozal enjeksiyon ile kaldırılarak sıcak snare ile',' (EMR)'],'Piecemeal EMR':['Submukozal enjeksiyon ile kaldırılarak parçalı olarak',' (piecemeal EMR)']};
+const dat=x=>{const v=(x.match(/[aeıioöuü]/gi)||['a']).pop(),e=/[eiöü]/i.test(v)?'e':'a';return x+(/[aeıioöuü]$/i.test(x)?'y':'')+e};
+B.kolon=(s,m)=>{const R=[],D=[],sg=m==='sigmo';let pp=false;const KB=kBlk(s),u=KB?s.kitleSeg:s.ulasK;let q=[];
+const kbT=()=>{const y=lf(u==='Asendan kolon'?'Çıkan kolon':u);return (u==='Rektum'?'Rektumda':'Skop '+dat(y)+' kadar ilerletildi;')+(u==='Rektum'?' skop geçişine izin vermeyen tıkayıcı kitle izlendi; lezyon geçilemedi ve işlem sonlandırıldı.':' bu düzeydeki tıkayıcı kitle nedeniyle daha proksimale ilerlenemedi ve işlem sonlandırıldı.')};
+if(sg){const hz=s.hazS==='Hazırlıksız'?'Barsak hazırlığı yapılmadı.':s.hazS?s.hazS+' ile barsak hazırlığı yapıldı.':'';
+ R.push(['Barsak hazırlığı',[hz,s.hazK?'Hazırlık '+lf(s.hazK)+'.':''].filter(Boolean).join(' ')]);
+ const ns=s.nedenS,cm=nz(s.cmS)?s.cmS:'',yer=u?lf(u==='Asendan kolon'?'Çıkan kolon':u):'';
+ const lead=u==='Rektum'?'Rektuma girildi'+(cm?' (anal girimden '+cm+' cm)':''):u==='Anastomoz'?'Skop '+(cm?'anal girimden '+cm+" cm'deki ":'')+'anastomoz hattına kadar ilerletil':u?'Skop '+(cm?'anal girimden '+cm+" cm'ye, ":'')+dat(yer)+' kadar ilerletil':'';
+ const fin=x=>u==='Rektum'?x:x+(ns?'ebildi':'di');
+ if(KB)q.push(kbT());
+ else if(ns==='Yetersiz barsak hazırlığı'){pp=true;q.push(fin(lead)+'; lümendeki '+lf(s.gayta||'gayta')+' nedeniyle daha proksimale ilerlenemedi ve işlem sonlandırıldı.');D.push('Yetersiz barsak hazırlığı nedeniyle tamamlanamayan sigmoidoskopi'+(yer?' ('+yer+' düzeyi)':''))}
+ else if(ns){q.push(fin(lead)+'; '+lf(ns)+' nedeniyle daha proksimale ilerlenemedi ve işlem sonlandırıldı.');D.push('Sigmoidoskopi '+(yer?yer+' düzeyinde ':'')+'sonlandırıldı ('+lf(ns)+')')}
+ else if(lead)q.push(fin(lead)+'.');
+ if(s.hazK==='Yetersiz'&&!pp)D.push('Yetersiz barsak hazırlığı');
+}else{
+const NE=bNE(s);
+if(NE.length){const ev=[['R','sağ',s.bR],['T','transvers',s.bT],['L','sol',s.bL]].filter(x=>!NE.includes(x[0])),ok=ev.every(x=>nz(x[2])&&+x[2]>=2),nm=NE.map(x=>x==='R'?'sağ':'transvers');
+ R.push(['Barsak hazırlığı','Boston skoru: '+ev.map(x=>x[1]+' '+(nz(x[2])?x[2]:'…')).join(', ')+'. '+uf(j(nm))+' kolon tıkayıcı lezyon nedeniyle değerlendirilemedi. Görülen segmentlerde hazırlık '+(ok?'yeterli':'yetersiz')+'.']);
+ if(!ok)D.push('Yetersiz barsak hazırlığı (görülen segmentlerde)')}
+const tot=(+s.bR||0)+(+s.bT||0)+(+s.bL||0),okB=[s.bR,s.bT,s.bL].every(x=>nz(x)&&+x>=2),all=!NE.length&&[s.bR,s.bT,s.bL].every(nz);
+if(!NE.length)R.push(['Barsak hazırlığı',all?'Boston skoru: sağ '+s.bR+', transvers '+s.bT+', sol '+s.bL+'; toplam '+tot+'/9. Hazırlık '+(okB?'yeterli':'yetersiz')+'.':'']);
+pp=!KB&&s.neden==='Yetersiz barsak hazırlığı'&&!!u&&!['Çekum','Terminal ileum','Anastomoz'].includes(u);
+if(all&&!okB&&!pp)D.push('Yetersiz barsak hazırlığı (Boston '+tot+'/9)');
+if(KB)q.push(kbT()+' Çekum entübasyonu yapılamadı.');
+else if(u==='Çekum'||u==='Terminal ileum'){const i=s.isaret;q.push('Çekum entübasyonu sağlandı'+(i.length?'; '+j(i.map(x=>x.toLocaleLowerCase('tr')))+' izlendi':'')+(s.fotoC?' ve fotoğrafla belgelendi':'')+'.');
+ if(u==='Terminal ileum')q.push('Terminal ileuma girildi.')}
+else if(u==='Anastomoz')q.push('Skop anastomoz hattına kadar ilerletildi.');
+else if(pp){const yer=lf(u==='Asendan kolon'?'Çıkan kolon':u);q.push((u==='Rektum'?'Rektuma girildi':'Skop '+dat(yer)+' kadar ilerletilebildi')+'; lümendeki '+lf(s.gayta||'gayta')+' nedeniyle daha proksimale ilerlenemedi ve işlem sonlandırıldı. Çekum entübasyonu yapılamadı.');
+ D.push('Yetersiz barsak hazırlığı nedeniyle tamamlanamayan kolonoskopi ('+yer+' düzeyi'+(all?', Boston '+tot+'/9':'')+')')}
+else if(u){q.push('Çekum entübasyonu yapılamadı; inceleme '+lf(u)+' düzeyine kadar yapılabildi'+(s.neden?' ('+lf(s.neden)+')':'')+'.');D.push('Çekum entübasyonu yapılamadı ('+lf(u)+' düzeyi'+(s.neden?', '+lf(s.neden):'')+')')}
+if(!KB&&nz(s.ulasSure)&&(u==='Çekum'||u==='Terminal ileum'))q.push('Çekuma ulaşma süresi '+s.ulasSure+' dk.');
+if(!KB&&nz(s.cekilme))q.push('Çekilme süresi '+s.cekilme+' dk.');
+}
+if(s.retroR)q.push('Rektumda retrofleksiyon yapıldı.');
+R.push(['İnceleme',q.join(' ')]);
+R.push(['Bulgular','','hdr']);
+const NS=['Rektum','Sigmoid kolon','İnen kolon','Transvers kolon','Asendan kolon','Çekum'];
+const LB=x=>x==='Asendan kolon'?'Çıkan kolon':x;
+const reach={'Rektum':1,'Rektosigmoid bileşke':1,'Sigmoid kolon':2,'İnen kolon':3,'Splenik fleksura':3,'Transvers kolon':4,'Hepatik fleksura':4,'Asendan kolon':5}[u]||6;
+const X=new Set(),ln=new Map();let unk=false;
+const add=(l,t)=>{l=LB(l);if(!ln.has(l))ln.set(l,[]);ln.get(l).push(t)};
+const at=(seg,t,list)=>{if(seg){add(seg,t);(list||[seg]).forEach(x=>X.add(x))}else{add('Kolon',t);unk=true}};
+const yerT=a=>a&&a.length?' ('+j(a.map(x=>lf(LB(x))))+')':'';
+const k=s.kB;
+if(has(k,'Divertiküloz')){const v=s.divYer,DV={'Sigmoid kolon':['Sigmoid kolon',['Sigmoid kolon']],'Sol kolon':['Sol kolon',['Sigmoid kolon','İnen kolon']],'Sağ kolon':['Sağ kolon',['Asendan kolon','Çekum']]}[v];
+ if(DV)at(DV[0],'Divertiküller izlendi.',DV[1]);else at('',v==='Yaygın'?'Yaygın divertiküller izlendi.':'Divertiküller izlendi.');
+ D.push((v==='Yaygın'?'Yaygın kolon':v||'Kolon')+' divertikülozu')}
+if(has(k,'İç hemoroid')){add('Anal kanal','Retrofleksiyonda '+(s.hemEvre?lf(s.hemEvre)+' ':'')+'iç hemoroid izlendi.');D.push((s.hemEvre?s.hemEvre+' ':'')+'iç hemoroid')}
+if(has(k,'Anal fissür')){add('Anal kanal','Anal fissür izlendi.');D.push('Anal fissür')}
+if(has(k,'İBH bulguları')){const t=s.ibh||'İnflamatuvar barsak hastalığı',y=s.ibhYer||[];
+ const tx=t+' ile uyumlu bulgular izlendi'+yerT(y)+(s.mayo&&s.ibh==='Ülseratif kolit'?'; Mayo endoskopik skoru '+s.mayo:'')+(s.ibhNot?'; '+s.ibhNot:'')+'.';
+ if(y.length){add('Kolon',tx);y.forEach(x=>X.add(x))}else at('',tx);
+ D.push(t+(s.mayo&&s.ibh==='Ülseratif kolit'?', Mayo '+s.mayo:''))}
+if(has(k,'Kitle')){at(s.kitleSeg,kitT('',s.kitleGor,s.kitleCev,s.kitleK)+kGc(s.kitleGec)+(s.kitleBx?' Kitleden biyopsiler alındı.':'')+(s.tatuaj?' Lezyonun distaline tatuaj yapıldı.':'')+(KB?' Tıkayıcı lezyon nedeniyle lezyon proksimali değerlendirilemedi.':''));D.push((s.kitleSeg?LB(s.kitleSeg)+' yerleşimli '+(KB?'tıkayıcı ':'')+'kitle':'Kolon kitlesi')+kdx(s.kitleGor,s.kitleCev,false,s.kitleK)+(KB&&!sg?'; çekum entübasyonu yapılamadı':''))}
+if(has(k,'Anjiyodisplazi')){at(s.anjSeg,'Anjiyodisplazi izlendi'+(s.anj?': '+s.anj:'')+'.');D.push('Anjiyodisplazi'+(s.anjSeg?' ('+lf(LB(s.anjSeg))+')':''))}
+if(has(k,'Nonspesifik kolit')){const y=s.nkYer||[],tx='Nonspesifik kolit ile uyumlu mukozal değişiklikler izlendi'+yerT(y)+'.';
+ if(y.length){add('Kolon',tx);y.forEach(x=>X.add(x))}else at('',tx);D.push('Nonspesifik kolit')}
+if(has(k,'Darlık')){at(s.darSeg,'Darlık izlendi.');D.push((s.darSeg?LB(s.darSeg)+' yerleşimli darlık':'Kolon darlığı'))}
+const pl=s.reps.pol;
+pl.forEach((x,i)=>{let a=(pl.length>1?'Polip '+(i+1)+': ':'')+uf([nz(x.mm)?mmT(x.mm):'',pz(x.paris),x.nice].filter(Boolean).join(', ')+' polip.');
+ if(x.rez==='Yalnız biyopsi')a+=' Biyopsi alındı.';else if(x.rez==='Rezeksiyon yapılmadı')a+=' Rezeksiyon yapılmadı.';
+ else if(x.rez){const bl=x.rez==='Piecemeal EMR'?'':x.blok?' '+lf(x.blok):'';a+=' '+REZ[x.rez][0]+bl+' rezeke edildi'+REZ[x.rez][1]+(x.tam?'; '+(x.tam==='Tam'?'tam rezeksiyon':lf(x.tam)):'')+'.'}
+ if(nz(x.klips))a+=' '+x.klips+' adet klips uygulandı.';if(x.tat)a+=' Tatuaj yapıldı.';if(x.fotoL)a+=' Fotoğrafla belgelendi.';
+ at(x.seg,a,NS.includes(x.seg)?[x.seg]:[]);
+ D.push([LB(x.seg||'Kolon'),nz(x.mm)?mmT(x.mm):'',pz(x.paris)].filter(Boolean).join(' ')+' polip'+(x.rez&&!['Yalnız biyopsi','Rezeksiyon yapılmadı'].includes(x.rez)?' ('+({'Soğuk snare':'soğuk snare polipektomi','Soğuk forseps':'soğuk forseps polipektomi','Sıcak snare':'sıcak snare polipektomi','Soğuk EMR':'soğuk EMR','Sıcak EMR':'EMR','Piecemeal EMR':'piecemeal EMR'}[x.rez])+')':x.rez==='Yalnız biyopsi'?' (biyopsi)':''))});
+if(u==='Terminal ileum'){const ti=s.ti,n=has(ti,'Normal')||!ti.length;add('Terminal ileum',n?'Mukoza normal.':uf(lf(j(ti)))+' izlendi.');if(!n)D.push('Terminal ileumda '+lf(j(ti)))}
+let ns='';
+if(pp)ns='Lümendeki gayta nedeniyle görülebilen alanlarda mukoza yeterli değerlendirilemedi.';
+else if(!unk){if(u==='Anastomoz')ns=(X.size?'Diğer incelenen':'İncelenen')+' segmentlerde mukoza ve damar yapısı normal.';
+ else{const l=NS.slice(0,reach).filter(x=>!X.has(x)),cont=l.every((x,i)=>x===NS[i]),lc=a=>j(a.map(x=>lf(LB(x))));
+  if(l.length>2&&cont)ns='Rektumdan itibaren '+lc(l.slice(1))+' mukozası ve damar yapısı normal.';
+  else if(l.length)ns=uf(lc(l))+' mukozası ve damar yapısı normal.'}}
+if(ns){const c=ln.get('Kolon')||[];ln.set('Kolon',[ns,...c])}
+if(s.kNot)add('Kolon',dot(s.kNot));
+for(const l of ['Kolon','Rektum','Sigmoid kolon','Sol kolon','İnen kolon','Splenik fleksura','Transvers kolon','Hepatik fleksura','Çıkan kolon','Sağ kolon','Çekum','Terminal ileum','Anal kanal'])if(ln.has(l))R.push([l,ln.get(l).join(' ')]);
+let bx=[];
+if(s.random)bx.push('Mikroskopik kolit açısından sağ ve sol kolondan random biyopsiler ayrı kaplarda alındı.');
+if(s.ibhBx)bx.push(sg?'Rektum ve sigmoid kolondan ayrı kaplarda biyopsiler alındı.':'Terminal ileum ve kolon segmentlerinden ayrı kaplarda biyopsiler alındı.');
+if(s.bx)bx.push(dot(s.bx));
+R.push(['Biyopsi',bx.join(' ')]);
+const h=s.hemo.filter(x=>x!=='Yok');
+R.push(['Girişim',[h.length?j(h)+' ile hemostaz sağlandı.':'',dot(s.girNot)].filter(Boolean).join(' ')]);
+if(!D.length)D.push(sg?'Normal sigmoidoskopi':'Normal kolonoskopi');
+return [R,D]};
+
+B.sigmo=s=>B.kolon(s,'sigmo');
+
+B.ercp=s=>{const R=[],D=[];
+let p=[];if(s.poz)p.push('Hasta '+lf(s.poz)+' pozisyonda.');
+if(s.nsaid&&s.nsaid!=='Verilmedi')p.push('Post-ERCP pankreatit profilaksisi olarak işlem öncesi rektal '+lf(s.nsaid)+' uygulandı.');
+if(s.lr)p.push('Laktatlı Ringer ile hidrasyon yapıldı.');if(s.abx)p.push('Profilaktik antibiyotik verildi.');
+R.push(['Profilaksi',p.join(' ')]);R.push(['Bulgular','','hdr']);
+let a=['Duodenoskop ile duodenum ikinci kısmına ilerlendi.'];
+if(s.anat&&s.anat!=='Normal anatomi')a.push(s.anat+' anatomisi mevcuttu.');
+if(s.hara){const [t,d]=s.hara.split(', ');a.push('Papilla Haraldsson '+lf(t)+' ('+d+') görünümdeydi.')}
+const pp=s.pap.filter(x=>x!=='Özellik yok');
+if(pp.includes('Periampüller divertikül kenarında')){a.push('Papilla periampüller divertikülün kenarında yerleşmişti.');D.push('Periampüller divertikül')}
+if(pp.includes('Divertikül içinde')){a.push('Papilla divertikül içinde yerleşmişti.');D.push('İntradivertiküler papilla')}
+if(pp.includes('Önceki sfinkterotomi mevcut'))a.push('Önceki sfinkterotomi izlendi.');
+if(pp.includes('Papilla tümörü şüphesi')){a.push('Papillada tümör şüphesi uyandıran görünüm izlendi.');D.push('Papilla tümörü şüphesi')}
+if(pp.includes('Pürülan akım')){a.push('Papilladan pürülan akım izlendi.');D.push('Akut kolanjit (pürülan safra)')}
+R.push(['Papilla',a.join(' ')]);
+let c=[];const h=lf(s.hedef||'Biliyer');
+const tek=s.kanTek.length?' '+lf(j(s.kanTek))+' ile':'';
+if(s.prekat&&s.prekat!=='Yapılmadı')c.push(s.prekat+' ile prekat yapıldı.');
+if(s.kan==='Başarısız'){c.push(uf(h)+' kanülasyon sağlanamadı.');D.push('Başarısız '+h+' kanülasyon')}
+else c.push(uf(h)+' kanülasyon'+tek+' '+(s.kan==='Zor'?'zorlukla ':'kolaylıkla ')+'sağlandı.');
+if(s.kan!=='Kolay'){const z=[nz(s.kanSure)?'kanülasyon süresi '+s.kanSure+' dk':'',nz(s.temas)?'papilla teması '+s.temas:'',nz(s.pdKan)?'istemsiz pankreatik kanal geçişi '+s.pdKan:''].filter(Boolean);
+ if(s.kan==='Zor')c.push('Zor kanülasyon'+(z.length?' ('+j(z)+')':'')+'.');else if(z.length)c.push(uf(j(z))+'.');
+ if(s.kan==='Zor')D.push('Zor kanülasyon'+(s.prekat&&s.prekat!=='Yapılmadı'?', '+lf(s.prekat)+' ile prekat':''))}
+R.push(['Kanülasyon',c.join(' ')]);
+let k=[];
+if(nz(s.kc))k.push('Koledok çapı '+s.kc+' mm.');
+const tm=nz(s.tasMm)?s.tasMm+' mm':'';
+const dl={'Yok':'Koledokta dolum defekti izlenmedi.','Tek taş':'Koledokta '+(tm?tm+' ':'')+'tek taş ile uyumlu dolum defekti izlendi.','Multipl taş':'Koledokta '+(tm?'en büyüğü '+tm+' olan ':'')+'multipl taşlarla uyumlu dolum defektleri izlendi.','Sludge':'Koledokta sludge ile uyumlu görünüm izlendi.','Pnömobili':'Safra yollarında pnömobili izlendi.'}[s.dolum];if(dl)k.push(dl);
+let dar='';
+if(s.darlik&&s.darlik!=='Yok'){const loc=s.darlik.startsWith('Hiler')?'Hiler bölgede ('+s.darlik.split(', ')[1]+')':s.darlik==='Anastomoz'?'Anastomoz düzeyinde':s.darlik+'ta';
+ k.push(loc+' '+(nz(s.darMm)?s.darMm+' mm uzunluğunda ':'')+'darlık izlendi'+(s.darKar?' ('+lf(s.darKar)+')':'')+'.');
+ dar=(s.darlik.startsWith('Hiler')?'Hiler darlık ('+s.darlik.split(', ')[1]+')':s.darlik==='Anastomoz'?'Anastomoz darlığı':s.darlik+' darlığı')+(s.darKar?', '+lf(s.darKar):'')}
+if(s.ihd)k.push(s.ihd==='Yok'?'İntrahepatik safra yollarında dilatasyon izlenmedi.':'İntrahepatik safra yollarında '+lf(s.ihd)+' dilatasyon izlendi.');
+if(s.sk)k.push(s.sk==='Kolesistektomili'?'Hasta kolesistektomili.':'Safra kesesi '+(s.sk==='Doldu'?'doldu':'dolmadı')+'.');
+if(s.kacak)k.push(s.kacak==='Yok'?'Kontrast kaçağı izlenmedi.':s.kacak+' kaynaklı kontrast kaçağı izlendi.');
+if(s.kacak&&s.kacak!=='Yok')D.push('Safra kaçağı ('+lf(s.kacak)+')');
+if(s.pgram)k.push('Pankreatogram: '+dot(s.pgram));
+R.push(['Kolanjiogram',k.join(' ')]);
+let g=[];
+if(s.est&&s.est!=='Yapılmadı')g.push(s.est+' boyutta biliyer sfinkterotomi yapıldı.');else g.push('Biliyer sfinkterotomi yapılmadı.');
+if(nz(s.epbd))g.push(s.epbd+' mm balon ile papiller büyük balon dilatasyonu yapıldı.');
+const ex=[s.balon?'balon':'',s.basket?'basket':''].filter(Boolean);
+if(ex.length)g.push(uf(j(ex))+' ile '+(/taş/.test(s.dolum)?'taş':s.dolum==='Sludge'?'sludge':'taş / sludge')+' ekstraksiyonu yapıldı.');
+if(s.ml)g.push('Mekanik litotripsi uygulandı.');if(s.chol)g.push('Kolanjioskopi eşliğinde litotripsi uygulandı.');
+if(s.temiz)g.push(s.temiz.startsWith('Tam')?'Safra yolu tam olarak temizlendi; oklüzyon kolanjiogramı normaldi.':'Safra yolu temizliği inkomplet kaldı.');
+if(s.dil)g.push('Darlığa balon dilatasyonu uygulandı.');
+if(s.stCik)g.push('Eski stent çıkarıldı.');
+const STN={'Plastik düz':'düz plastik stent','Plastik çift pigtail':'çift pigtail plastik stent','Tam kaplı SEMS':'tam kaplı metal stent (SEMS)','Kısmen kaplı SEMS':'kısmen kaplı metal stent (SEMS)','Kaplı olmayan SEMS':'kaplı olmayan metal stent (SEMS)'};
+if(STN[s.stTip])g.push([s.stCap,nz(s.stUz)?s.stUz+' cm':''].filter(Boolean).join(', ')+(s.stCap||nz(s.stUz)?' ':'')+STN[s.stTip]+(s.stYer?' '+lf(s.stYer)+' içine':'')+' yerleştirildi.');
+if(s.pdStent)g.push('Post-ERCP pankreatit profilaksisi amacıyla 5 Fr pankreatik stent yerleştirildi.');
+const sm=[s.fircha?'fırça sitolojisi':'',s.bxE?'endobiliyer biyopsi':''].filter(Boolean);if(sm.length)g.push(uf(j(sm))+' alındı.');
+if(s.drenaj)g.push('İşlem sonunda kontrastın ve safranın serbest drenajı izlendi.');
+if(nz(s.floro))g.push('Floroskopi süresi '+s.floro+' dk.');
+g=g.map(uf);R.push(['Yapılan işlemler',g.join(' ')]);
+if(/taş|Sludge/.test(s.dolum))D.push((s.dolum==='Sludge'?'Koledokta sludge':'Koledokolitiazis')+(s.temiz?(s.temiz.startsWith('Tam')?'; ':'; ')+(s.est&&s.est!=='Yapılmadı'?'sfinkterotomi ve ':'')+'ekstraksiyon ile '+(s.temiz.startsWith('Tam')?'tam temizlik':'inkomplet temizlik'):''));
+if(dar)D.push(dar);
+if(s.stTip&&s.stTip!=='Yok')D.push('Biliyer stent yerleştirildi');
+if(s.pdStent)D.push('Profilaktik pankreatik stent');
+if(!D.length)D.push('Normal kolanjiogram');
+return [R,D]};
+
+B.esd=s=>{const R=[],D=[];
+const les=[s.org,s.yerE].filter(Boolean).join(', ');
+R.push(['Bulgular','','hdr']);R.push(['Lezyon',[les?uf(les)+' yerleşimli':'',nz(s.mmE)?s.mmE+' mm':'',pz(s.parisE),s.jnetE&&(s.org==='Kolon'||s.org==='Rektum')?s.jnetE:''].filter(Boolean).join(', ')+' lezyon.'+(s.yuzey?' '+dot(s.yuzey):'')+(s.fib?' Submukozal fibrozis: '+lf(s.fib)+'.':'')]);
+let t=[];
+t.push('Lezyon sınırları işaretlendi; '+(s.enj?lf(s.enj)+' ile ':'')+'submukozal enjeksiyon yapıldı.');
+t.push((s.strat&&s.strat!=='Konvansiyonel'?lf(s.strat)+' stratejisi ile ':'')+'çevresel insizyon ve submukozal diseksiyon'+(s.bicak.length?' '+j(s.bicak)+' ile':'')+' yapıldı.');t[1]=uf(t[1]);
+if(s.trak&&s.trak!=='Yok')t.push(s.trak+' ile traksiyon uygulandı.');
+t.push('Lezyon '+lf(s.blokE||'En blok')+' olarak rezeke edildi'+(s.r0?'; '+lf(s.r0)+'.':'.'));
+if(s.ornek)t.push('Pinlenmiş örnek boyutu '+s.ornek+'.');
+if(s.proflak)t.push('Defektteki görünür damarlara profilaktik koagülasyon uygulandı.');
+t.push({'Hasar yok':'Muskularis propria hasarı izlenmedi.','Hasar, klipslendi':'Muskularis propria hasarı izlendi, klipslerle kapatıldı.','Perforasyon, endoskopik kapatıldı':'Perforasyon gelişti, endoskopik olarak kapatıldı.'}[s.mp]||'');
+t.push({'Kapatılmadı':'Defekt kapatılmadı.','Klipslerle':'Defekt klipslerle kapatıldı.','Klips + endoloop':'Defekt klips ve endoloop ile kapatıldı.','OTSC':'Defekt OTSC ile kapatıldı.','Endoskopik sütür':'Defekt endoskopik sütür ile kapatıldı.'}[s.kapat]||'');
+if(nz(s.sureE))t.push('İşlem süresi '+s.sureE+' dk.');
+R.push(['İşlem',t.filter(Boolean).join(' ')]);
+D.push(uf([(s.yerE||s.org||'')+' yerleşimli',nz(s.mmE)?s.mmE+' mm':'',pz(s.parisE)].filter(Boolean).join(', '))+' lezyon; ESD ile '+lf(s.blokE||'En blok')+' rezeksiyon'+(s.r0?' ('+lf(s.r0)+')':''));
+if(s.mp==='Perforasyon, endoskopik kapatıldı')D.push('ESD sırasında perforasyon, endoskopik kapatıldı');
+return [R,D]};
+
+function bxSec(p,s,body){const r=s.reps||{},o=[];const i=body.findIndex(x=>x[0]==='Biyopsi');
+ if(i>=0&&body[i][1]&&body[i][1].trim())o.push(body[i][1].trim());
+ if(p==='ogd'){const L=r.lez||[];
+  if(s.seattle&&has(s.oz,'Barrett özofagusu'))o.push('Barrett segmentinden Seattle protokolüne göre biyopsiler alındı.');
+  if(s.kitleOzBx&&has(s.oz,'Kitle'))o.push('Özofagustaki kitleden biyopsiler alındı.');
+  if(s.kitleMBx&&has(s.mDiger,'Kitle'))o.push('Midedeki kitleden biyopsiler alındı.');
+  if(L.some(x=>x.islem==='Biyopsi'))o.push('Lezyondan biyopsi alındı.');
+  if(L.some(x=>x.islem&&!['Biyopsi','Yalnız izlendi'].includes(x.islem)))o.push('Rezeksiyon materyali patolojiye gönderildi.')}
+ if(p==='kolon'||p==='sigmo'){const L=(r.pol||[]).filter(x=>x.rez&&x.rez!=='Rezeksiyon yapılmadı');
+  if(s.kitleBx&&has(s.kB,'Kitle'))o.push('Kitleden biyopsiler alındı.');
+  if(L.some(x=>x.rez==='Yalnız biyopsi'))o.push('Polipten biyopsi alındı.');
+  if(L.some(x=>x.rez!=='Yalnız biyopsi'))o.push('Polipektomi materyali patolojiye gönderildi.')}
+ if(p==='ercp'){const sm=[s.fircha?'fırça sitolojisi':'',s.bxE?'endobiliyer biyopsi':''].filter(Boolean);if(sm.length)o.push(uf(j(sm))+' alındı.')}
+ if(p==='esd')o.push('Rezeksiyon materyali patolojiye gönderildi.');
+ return ['Biyopsi',o.length?o.join(' '):'Biyopsi alınmadı.']}
+function build(p,s,first){const [body0,D]=B[p](s);const t=tailSecs(s,D,p);
+const bs=bxSec(p,s,body0),body=body0.filter(x=>x[0]!=='Biyopsi');body.push(bs);
+let secs=[...headSecs(s,p),...body,...t].filter(x=>x[2]==='hdr'||(x[1]&&x[1].trim()));
+if(first){const i=secs.findIndex(x=>x[0]==='Tanı');if(i>=0)secs.unshift(secs.splice(i,1)[0])}
+return secs}
+const TITLE={ogd:'Özofagogastroduodenoskopi',peg:'Perkütan endoskopik gastrostomi (PEG)',kolon:'Kolonoskopi',sigmo:'Sigmoidoskopi',ercp:'Endoskopik retrograd kolanjiyopankreatografi (ERCP)',esd:'Endoskopik submukozal diseksiyon (ESD)'};
+function toText(secs,title){const L=title?[title]:[];for(const [h,t] of secs)L.push(!t?h+':':t.includes('\n')?h+':\n'+t:h+': '+t);return L.join('\n')}
+const hx=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toHtml(secs,title){let h=title?'<p style="text-align:center;margin:0 0 6pt 0;color:#000000"><b><u>'+hx(title)+'</u></b></p>':'';
+ for(const [k,t,f] of secs){const b=hx(t).replace(/\n/g,'<br>'),tb=f==='tani'?'<b style="color:#000000">'+b+'</b>':b;
+  h+='<p style="margin:0;color:#000000"><b style="color:#c00000">'+hx(k)+':</b>'+(t?(t.includes('\n')?'<br>':' ')+tb:'')+'</p>'}
+ return '<div style="color:#000000">'+h+'</div>'}
+const PRE={
+ogd:[['Normal ÖGD',{oneri:['Poliklinik kontrolü']}],
+['Antral gastrit',{antrum:['Hiperemik','Ödemli'],gSid:'Hafif',mBx:'Sadece antrumdan',oneri:['Patoloji sonucu ile poliklinik kontrolü','H. pylori sonucuna göre eradikasyon tedavisi']}],
+['Antral gastrit + LES gevşekliği',{antrum:['Hiperemik','Ödemli'],gSid:'Hafif',les:'Skobu gevşek sarıyor',hill:'II',mBx:'Sadece antrumdan',oneri:['Patoloji sonucu ile poliklinik kontrolü','H. pylori sonucuna göre eradikasyon tedavisi','Reflü için yaşam tarzı değişiklikleri: kilo kontrolü, yatak başının yükseltilmesi, yatmadan 3 saat önce yemek yenmemesi','Reflü yakınması varsa 8 hafta PPI tedavisi (günde tek doz, kahvaltıdan 30–60 dk önce)']}],
+['Antral gastrit + hiatal herni',{antrum:['Hiperemik','Ödemli'],gSid:'Hafif',hh:'Kayma tipi',zc:'36',kc:'39',hhCm:'3',les:'Skobu gevşek sarıyor',hill:'III',mBx:'Sadece antrumdan',oneri:['Patoloji sonucu ile poliklinik kontrolü','H. pylori sonucuna göre eradikasyon tedavisi','Reflü için yaşam tarzı değişiklikleri: kilo kontrolü, yatak başının yükseltilmesi, yatmadan 3 saat önce yemek yenmemesi','Reflü yakınması varsa 8 hafta PPI tedavisi (günde tek doz, kahvaltıdan 30–60 dk önce)']}],
+['Eroziv pangastrit',{antrum:['Hiperemik','Eroziv'],korpus:['Hiperemik','Eroziv'],fundus:['Hiperemik'],gSid:'Orta',mBx:'Antrum ve korpustan',oneri:['Patoloji sonucu ile poliklinik kontrolü','H. pylori sonucuna göre eradikasyon tedavisi','NSAİİ ve alkol kullanımından kaçınılması']}],
+['Pangastrit + LES gevşekliği',{antrum:['Hiperemik','Ödemli'],korpus:['Hiperemik','Ödemli'],fundus:['Hiperemik'],gSid:'Orta',les:'Skobu gevşek sarıyor',hill:'II',mBx:'Antrum ve korpustan',oneri:['Patoloji sonucu ile poliklinik kontrolü','H. pylori sonucuna göre eradikasyon tedavisi','Reflü için yaşam tarzı değişiklikleri: kilo kontrolü, yatak başının yükseltilmesi, yatmadan 3 saat önce yemek yenmemesi','Reflü yakınması varsa 8 hafta PPI tedavisi (günde tek doz, kahvaltıdan 30–60 dk önce)']}],
+['Pangastrit + bulbit',{antrum:['Hiperemik','Ödemli'],korpus:['Hiperemik','Ödemli'],fundus:['Hiperemik'],gSid:'Orta',bulbus:['Hiperemik','Ödemli'],mBx:'Antrum ve korpustan',oneri:['Patoloji sonucu ile poliklinik kontrolü','H. pylori sonucuna göre eradikasyon tedavisi','NSAİİ ve alkol kullanımından kaçınılması']}],
+['Reflü özofajit, LES gevşek + antral gastrit',{oz:['Özofajit'],les:'Skobu gevşek sarıyor',antrum:['Hiperemik','Ödemli'],mBx:'Sadece antrumdan',oneri:['Patoloji sonucu ile poliklinik kontrolü','H. pylori sonucuna göre eradikasyon tedavisi','Reflü için yaşam tarzı değişiklikleri: kilo kontrolü, yatak başının yükseltilmesi, yatmadan 3 saat önce yemek yenmemesi']}]],
+kolon:[['Normal kolonoskopi',{oneri:['10 yıl sonra kontrol kolonoskopi']}],
+['Sigmoid divertiküloz',{kB:['Divertiküloz'],divYer:'Sigmoid kolon',oneri:['Lifli gıdadan zengin beslenme','10 yıl sonra kontrol kolonoskopi']}],
+['İç hemoroid',{kB:['İç hemoroid'],oneri:['Lifli gıdadan zengin beslenme','Poliklinik kontrolü']}],
+['Yetersiz hazırlık',{bR:'1',bT:'1',bL:'1',oneri:['Yetersiz hazırlık nedeniyle 1 yıl içinde tekrar kolonoskopi','Yoğunlaştırılmış barsak hazırlığı ile tekrar kolonoskopi']}],
+['Yetersiz hazırlık, rektumda sonlandırıldı',{bR:'0',bT:'0',bL:'0',ulasK:'Rektum',neden:'Yetersiz barsak hazırlığı',gayta:'Sert gayta',retroR:false,fotoC:false,isaret:[],oneri:['Yoğunlaştırılmış barsak hazırlığı ile tekrar kolonoskopi']}]],
+sigmo:[['Normal sigmoidoskopi',{oneri:['Poliklinik kontrolü']}],
+['Yetersiz hazırlık, rektumda sonlandırıldı',{hazK:'Yetersiz',ulasK:'Rektum',nedenS:'Yetersiz barsak hazırlığı',gayta:'Sert gayta',retroR:false,oneri:['Uygun barsak hazırlığı ile tekrar sigmoidoskopi']}],
+['Anastomoz kontrolü, normal',{endik:['Anastomoz kontrolü'],ulasK:'Anastomoz',oneri:['Onkolojik izlem programına göre kontrol']}],
+['İç hemoroid',{kB:['İç hemoroid'],oneri:['Lifli gıdadan zengin beslenme','Poliklinik kontrolü']}]],
+ercp:[['Koledok taşı: ESt + balon, tam temizlik',{endik:['Koledokolitiazis'],kc:'10',dolum:'Tek taş',tasMm:'8',est:'Orta',balon:true,temiz:'Tam, oklüzyon kolanjiogramı normal',oneri:['Post-ERCP pankreatit açısından klinik izlem','Aynı yatışta laparoskopik kolesistektomi']}],
+['Distal malign darlık: SEMS',{endik:['Malign biliyer darlık'],kc:'15',darlik:'Distal koledok',darKar:'Malign görünümlü',darMm:'20',ihd:'Belirgin',est:'Küçük',fircha:true,stTip:'Tam kaplı SEMS',stCap:'10 mm',stUz:'6',stYer:'Koledok',oneri:['Post-ERCP pankreatit açısından klinik izlem','Sitoloji / patoloji sonucu ile poliklinik kontrolü']}],
+['Kolanjit: ESt + plastik stent',{endik:['Akut kolanjit'],pap:['Pürülan akım'],est:'Küçük',stTip:'Plastik düz',stCap:'10 Fr',stUz:'7',stYer:'Koledok',oneri:['Antibiyotik tedavisinin sürdürülmesi','2–3 ay sonra stent değişimi için kontrol ERCP']}]]};
+function preset(p,i){const s=init(p),x=(PRE[p]||[])[i];if(x){for(const [k,v] of Object.entries(x[1]))s[k]=Array.isArray(v)?[...v]:v;
+ s.endik=[];for(const k of (p==='ercp'?EVAR:PVAR))if(k in s&&!(/Yetersiz hazırlık/.test(x[0])&&/^b[RTL]$/.test(k)))s[k]=Array.isArray(s[k])?[]:''}return s}
+const EVAR=['kc','tasMm','darMm','hara','kan','kanTek','prekat','ihd','sk','kacak','stUz'];
+const PVAR=['gSid','hill','la','zc','kc','hhCm','dUlMm','dForrest','hemEvre','bR','bT','bL','mayo'];
+const PEND={'Reflü özofajit LA-A, LES gevşek':'Reflü semptomları','Kayma tipi hiatal herni':'Reflü semptomları','Sigmoid divertiküloz':'Barsak alışkanlığında değişiklik','İç hemoroid evre 2':'Rektal kanama'};
+globalThis.ER={P,PRE,preset,init,newItem,build,toText,toHtml,TITLE,miss};
+}
+</script>
+<script>
+{
+if(typeof document!=='undefined'){
+const {P,PRE,preset,init,newItem,build,toText,toHtml,TITLE,miss}=globalThis.ER;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={};let cur='ogd',secs=[];
+window.ERAH={};const TK='endoskopiRaporSablon1';let TPL={},tpOpen=false,tpMsg='';try{TPL=JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(e){TPL={}}
+const tStore=()=>{if(ERAH.tpl)ERAH.tpl(TPL);try{localStorage.setItem(TK,JSON.stringify(TPL));return true}catch(e){return false}};
+const tAdd=(p,n,st)=>{if(!P[p]||typeof st!=='object'||!st)return;(TPL[p]=TPL[p]||{})[String(n).slice(0,60)]=JSON.parse(JSON.stringify(st))};
+const tabs=document.getElementById('tabs'),form=document.getElementById('form'),rep=document.getElementById('rep'),first=document.getElementById('first');
+tabs.innerHTML=Object.keys(P).map(k=>`<button type="button" role="tab" data-p="${k}">${esc(P[k].name)}</button>`).join('');
+const st=()=>S[cur]||(S[cur]=init(cur));
+const MU='#e3a596',MD='#b9645a',DK='#2b1e1e',BL='#c0392b',FB='#f3eedc',SL='#f2b48a',ST='#8a6a2f';
+const sv=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" width="${w*1.6}" height="${h*1.6}" aria-hidden="true">${b}</svg>`;
+const wall=pts=>`<polygon points="${pts} 90,44 0,44" fill="${MU}" stroke="${MD}" stroke-width="1"/>`;
+const flat='0,32 90,32';
+const PSV={
+'0-Ip':wall(flat)+`<rect x="42" y="17" width="6" height="15" fill="${MU}" stroke="${MD}"/><circle cx="45" cy="12" r="9" fill="${MU}" stroke="${MD}"/>`,
+'0-Isp':wall(flat)+`<path d="M34 32 Q38 27 36 22 Q36 10 45 10 Q54 10 54 22 Q52 27 56 32 Z" fill="${MU}" stroke="${MD}"/>`,
+'0-Is':wall('0,32 24,32')+`<path d="M24 32 Q45 4 66 32" fill="${MU}" stroke="${MD}"/><polygon points="66,32 90,32 90,44 0,44 0,32" fill="${MU}"/><line x1="0" y1="32" x2="24" y2="32" stroke="${MD}"/><line x1="66" y1="32" x2="90" y2="32" stroke="${MD}"/>`,
+'0-IIa':wall('0,32 22,32 27,28 63,28 68,32 90,32'),
+'0-IIb':wall(flat)+`<rect x="26" y="31" width="38" height="3" fill="${MD}"/>`,
+'0-IIc':wall('0,32 26,32 30,35 60,35 64,32 90,32'),
+'0-IIa+IIc':wall('0,32 20,32 25,27 36,27 39,30 51,30 54,27 65,27 70,32 90,32'),
+'0-III':wall('0,32 26,32 32,41 58,41 64,32 90,32')+`<polygon points="32,41 58,41 56,39 34,39" fill="${FB}"/>`};
+const PD={'0-Ip':'Saplı','0-Isp':'Yarı saplı','0-Is':'Sesil; yükseklik kapalı biyopsi forsepsinden (~2,5 mm) fazla','0-IIa':'Hafif kabarık; ~2,5 mm altında','0-IIb':'Tamamen düz, yalnız renk ya da yüzey farkı','0-IIc':'Hafif çökük','0-IIa+IIc':'Kabarık, ortası çökük','0-III':'Ekskave (ülsere)'};
+const LST={'LST-G homojen':'Granüler, eşit boyutlu nodüller','LST-G nodüler mikst':'Granüler, arada büyük nodül(ler)','LST-NG düz yüzeyli':'Non-granüler, düz kabarık','LST-NG psödodeprese':'Non-granüler, ortası psödo-çökük'};
+const hillSv=(h,fold,ez)=>sv(56,56,`<circle cx="28" cy="28" r="26" fill="${MU}" stroke="${MD}"/>`+(fold?`<path d="M${28-h-3} 28 A${h+3} ${h+3} 0 0 1 ${28+h+3} 28" fill="none" stroke="${MD}" stroke-width="${fold}" stroke-linecap="round"/>`:'')+`<circle cx="28" cy="28" r="${h}" fill="${DK}"/>`+(ez?`<circle cx="28" cy="28" r="${h-3}" fill="none" stroke="${SL}" stroke-width="2.5" stroke-dasharray="3 2"/>`:'')+`<circle cx="28" cy="28" r="8" fill="#3d4148" stroke="#9aa0a8"/>`);
+// Los Angeles: distal özofagusun endoskopik görünümü (ortada ÖGB, kesikli çizgi Z çizgisi, açık çizgiler kıvrım tepeleri, kırmızı-fibrinli alanlar mukozal kırık)
+const lp=(a,r)=>{const t=a*Math.PI/180;return (32+r*Math.cos(t)).toFixed(1)+' '+(32+r*Math.sin(t)).toFixed(1)};
+const laSv=b=>sv(64,64,`<defs><radialGradient id="laG"><stop offset="0" stop-color="#2a0d0d"/><stop offset=".2" stop-color="#6e2620"/><stop offset=".34" stop-color="#d27464"/><stop offset=".6" stop-color="#edb3a3"/><stop offset="1" stop-color="#f7d6cb"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#laG)" stroke="#c98e82"/>`+[0,45,90,135,180,225,270,315].map(a=>`<path d="M${lp(a,15)} L${lp(a,30)}" stroke="#fbe6de" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>`).join('')+`<circle cx="32" cy="32" r="14" fill="none" stroke="#a9473b" stroke-width="1.1" stroke-dasharray="3.5 2"/>`+b);
+const ero=(a,r1,r2,w)=>`<path d="M${lp(a-w,r1)} L${lp(a,r2)} L${lp(a+w,r1)} Z" fill="#c0392b"/><path d="M${lp(a,r1+1)} L${lp(a,r2-2.5)}" stroke="#f4e3c3" stroke-width="1" stroke-linecap="round"/>`;
+const lsec=(a1,a2,r1,r2)=>{const g=a2-a1>180?1:0;return `<path d="M${lp(a1,r2)} A${r2} ${r2} 0 ${g} 1 ${lp(a2,r2)} L${lp(a2,r1)} A${r1} ${r1} 0 ${g} 0 ${lp(a1,r1)} Z" fill="#c0392b" opacity=".92"/><path d="M${lp(a1+6,(r1+r2)/2)} A${(r1+r2)/2} ${(r1+r2)/2} 0 ${g} 1 ${lp(a2-6,(r1+r2)/2)}" fill="none" stroke="#f4e3c3" stroke-width="1.4" stroke-dasharray="4 3"/>`};
+const arc=(a1,a2,r)=>{const p=a=>[28+r*Math.cos(a*Math.PI/180),28+r*Math.sin(a*Math.PI/180)];const [x1,y1]=p(a1),[x2,y2]=p(a2);return `<path d="M${x1} ${y1} A${r} ${r} 0 ${a2-a1>180?1:0} 1 ${x2} ${y2}" fill="none" stroke="${BL}" stroke-width="5" stroke-linecap="round"/>`};
+const rad=(a,r1,r2)=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${28+r1*c}" y1="${28+r1*s}" x2="${28+r2*c}" y2="${28+r2*s}" stroke="${BL}" stroke-width="3.5" stroke-linecap="round"/>`};
+const ulSv=b=>sv(80,44,`<polygon points="0,20 22,20 28,34 52,34 58,20 80,20 80,44 0,44" fill="${MU}" stroke="${MD}"/><polygon points="28,34 52,34 50,31 30,31" fill="${FB}"/>`+b);
+const papSv=b=>sv(56,56,`<rect x="1" y="1" width="54" height="54" rx="6" fill="${MU}" stroke="${MD}"/>`+b);
+const bosSv=n=>sv(80,40,`<rect x="1" y="4" width="78" height="32" rx="6" fill="${MU}" stroke="${MD}"/>`+[20,40,60].map(x=>`<path d="M${x} 5 Q${x+4} 20 ${x} 35" fill="none" stroke="${MD}"/>`).join('')+n);
+const blob=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${ST}"/>`;
+const varSv=r=>sv(56,56,`<circle cx="28" cy="28" r="26" fill="${MU}" stroke="${MD}"/><circle cx="28" cy="28" r="${21-r}" fill="${DK}"/>`+[30,150,270].map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180),d=23-r;return `<circle cx="${28+d*c}" cy="${28+d*s}" r="${r}" fill="#7d8fc4" stroke="#4f5f99"/>`}).join(''));
+const IMG={};
+const RIMG={};
+const IALT={};
+function fillImg(){form.querySelectorAll('details.ref[open] img[data-img]:not([src])').forEach(i=>{i.src=IMG[i.dataset.img]})}
+// Original endoscopic-style illustrations (no tracing). Plain functions, browser + node.
+let EN=0;
+const eR=s=>{let x=s>>>0||1;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}};
+const f1=v=>Math.round(v*10)/10;
+const PAL={
+ wl:['#f6b9a2','#df7d63','#a9453a','#4a1512'],      // gastric/colon white light
+ es:['#f4cbbb','#e29c8b','#b06a5f','#3d1712'],      // esophagus white light
+ nb:['#a8c9b8','#6f9f92','#3f6b66','#10221f'],      // BLI/NBI background
+};
+// base frame: octagon-ish endoscopic field, mucosa gradient, texture, vignette, highlights
+function eFrame(pal,body,o){o=o||{};const n=++EN,W=120,H=90,P=PAL[pal];
+ const cx=o.cx??0.5,cy=o.cy??0.5;
+ const tex=o.tex??0.35;
+ return `<svg viewBox="0 0 ${W} ${H}" width="${o.w||150}" height="${(o.w||150)*H/W}" aria-hidden="true">`+
+ `<defs><radialGradient id="eg${n}" cx="${cx}" cy="${cy}" r="0.75"><stop offset="0" stop-color="${P[0]}"/><stop offset=".45" stop-color="${P[1]}"/><stop offset=".8" stop-color="${P[2]}"/><stop offset="1" stop-color="${P[3]}"/></radialGradient>`+
+ `<radialGradient id="ev${n}" cx=".5" cy=".5" r=".62"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>`+
+ `<filter id="et${n}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${o.freq||0.09}" numOctaves="3" seed="${o.seed||n}"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.1 1.05"/></filter>`+
+ `<filter id="eb${n}"><feGaussianBlur stdDeviation="0.6"/></filter><filter id="eb2${n}"><feGaussianBlur stdDeviation="1.6"/></filter>`+
+ `<clipPath id="ec${n}"><path d="M14 0H106L120 14V76L106 90H14L0 76V14Z"/></clipPath></defs>`+
+ `<rect width="${W}" height="${H}" fill="#000"/><g clip-path="url(#ec${n})"><rect width="${W}" height="${H}" fill="url(#eg${n})"/>`+
+ `<rect width="${W}" height="${H}" filter="url(#et${n})" opacity="${tex}"/>`+
+ body.replace(/#B1/g,`url(#eb${n})`).replace(/#B2/g,`url(#eb2${n})`)+
+ `<rect width="${W}" height="${H}" fill="url(#ev${n})"/></g></svg>`}
+// specular glints
+const glint=(pts)=>pts.map(([x,y,rx,ry,a])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${a||.85}" transform="rotate(${(x*7)%40-20} ${x} ${y})"/>`).join('');
+// tubular lumen (esophagus) with longitudinal folds
+function tube(lx,ly,lr,folds){let s=`<ellipse cx="${lx}" cy="${ly}" rx="${lr*1.25}" ry="${lr}" fill="#1a0806" filter="#B2"/><ellipse cx="${lx}" cy="${ly}" rx="${lr*.7}" ry="${lr*.55}" fill="#050101"/>`;
+ for(let i=0;i<folds;i++){const a=i/folds*2*Math.PI+.3,x1=lx+Math.cos(a)*lr*1.3,y1=ly+Math.sin(a)*lr*1.05,x2=60+Math.cos(a)*80,y2=45+Math.sin(a)*65;
+  s+=`<path d="M${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)}" stroke="#fbe0d6" stroke-opacity=".35" stroke-width="3" filter="#B2"/><path d="M${f1(x1+1.5)} ${f1(y1+1)} L${f1(x2+4)} ${f1(y2+3)}" stroke="#7a3a30" stroke-opacity=".25" stroke-width="2" filter="#B2"/>`}
+ return s}
+// ---- LA: mucosal breaks (fibrin streak with red rim) at given angles/lengths
+function brk(lx,ly,a,r1,r2,wd){const c=Math.cos(a),s=Math.sin(a),px=-s,py=c;
+ const p=(r,w)=>[lx+c*r*1.2+px*w,ly+s*r+py*w];const A=p(r1,0),B=p(r2,wd),C=p(r2,-wd);const m=p((r1+r2)/2,wd*1.1),m2=p((r1+r2)/2,-wd*1.1);
+ const d=`M${f1(A[0])} ${f1(A[1])} Q${f1(m[0])} ${f1(m[1])} ${f1(B[0])} ${f1(B[1])} L${f1(C[0])} ${f1(C[1])} Q${f1(m2[0])} ${f1(m2[1])} ${f1(A[0])} ${f1(A[1])}Z`;
+ return `<path d="${d}" fill="#c4352c" opacity=".75" filter="#B2" transform="scale(1.0)"/><path d="${d}" fill="#f1e2b8" stroke="#d2483a" stroke-width=".9" transform="translate(${f1(-c*.3)} ${f1(-s*.3)})"/>`}
+function laImg(g){const lx=60,ly=42,lr=9;let b=tube(lx,ly,lr,7);
+ const ang=[0.35,1.25,2.15,3.05,3.95,4.85,5.75];
+ if(g==='A')b+=brk(lx,ly,ang[5]+.25,lr+6,lr+15,1.6);
+ if(g==='B')b+=brk(lx,ly,ang[5]+.25,lr+4,lr+34,2.1)+brk(lx,ly,ang[1]+.3,lr+10,lr+24,1.4);
+ if(g==='C'){for(const k of [4,5,6])b+=brk(lx,ly,ang[k]+.25,lr+3,lr+28,3.2);b+=`<path d="M${lx-22} ${ly-12} Q${lx} ${ly-24} ${lx+24} ${ly-10}" stroke="#f1e2b8" stroke-width="3.2" fill="none" opacity=".95"/><path d="M${lx-22} ${ly-12} Q${lx} ${ly-24} ${lx+24} ${ly-10}" stroke="#c4352c" stroke-width="5.5" fill="none" opacity=".35" filter="#B2"/>`}
+ if(g==='D'){for(let k=0;k<7;k++)b+=brk(lx,ly,ang[k]+.25,lr+2,lr+30,3.4);b+=`<ellipse cx="${lx}" cy="${ly}" rx="${(lr+13)*1.2}" ry="${lr+13}" fill="none" stroke="#f1e2b8" stroke-width="3.6" opacity=".9"/><ellipse cx="${lx}" cy="${ly}" rx="${(lr+13)*1.2}" ry="${lr+13}" fill="none" stroke="#c4352c" stroke-width="7" opacity=".35" filter="#B2"/>`}
+ b+=glint([[38,62,3,1.2],[84,28,2.4,1],[30,30,1.6,.8,.6]]);
+ return eFrame('es',b,{cx:.5,cy:.45,tex:.25})}
+// ---- Forrest: gastric ulcer
+function ulImg(t){const x=60,y=48;let b=glint([[25,22,3,1.2],[96,70,2.6,1]])+
+ `<ellipse cx="${x}" cy="${y}" rx="30" ry="21" fill="#e88d74" opacity=".8" filter="#B2"/>`+
+ `<ellipse cx="${x}" cy="${y}" rx="22" ry="15" fill="#b94a3c" filter="#B2"/>`+
+ `<ellipse cx="${x}" cy="${y}" rx="19" ry="12.5" fill="#efe6c8"/><ellipse cx="${x-3}" cy="${y-2}" rx="13" ry="7" fill="#fbf6e4" opacity=".8" filter="#B2"/>`;
+ if(t==='Ia')b+=`<circle cx="${x+2}" cy="${y+1}" r="2.6" fill="#7a0d0d"/>`+[[-14,-30],[-4,-38],[6,-34],[14,-26]].map(([dx,dy])=>`<path d="M${x+2} ${y} Q${x+2+dx*.4} ${y+dy*.6} ${x+2+dx} ${y+dy}" stroke="#b1110f" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join('')+`<path d="M${x+2} ${y+2} Q${x+10} ${y+12} ${x+6} ${y+22}" stroke="#9b0f0f" stroke-width="5" fill="none" opacity=".8"/>`;
+ if(t==='Ib')b+=`<circle cx="${x+2}" cy="${y-1}" r="2.4" fill="#7a0d0d"/><path d="M${x+2} ${y} C${x+4} ${y+6} ${x} ${y+9} ${x+3} ${y+16} S${x+6} ${y+24} ${x+4} ${y+30}" stroke="#a8120f" stroke-width="3.6" fill="none" opacity=".9"/><ellipse cx="${x+4}" cy="${y+30}" rx="5" ry="2.2" fill="#8f0e0c" opacity=".85"/>`;
+ if(t==='IIa')b+=`<ellipse cx="${x+2}" cy="${y}" rx="3.4" ry="3" fill="#8a1b22"/><ellipse cx="${x+1}" cy="${y-1}" rx="1.3" ry=".9" fill="#fff" opacity=".8"/>`;
+ if(t==='IIb')b+=`<path d="M${x-8} ${y-3} Q${x-2} ${y-12} ${x+9} ${y-6} Q${x+14} ${y+3} ${x+4} ${y+7} Q${x-9} ${y+8} ${x-8} ${y-3}Z" fill="#3e0b0b"/><path d="M${x-4} ${y-4} Q${x+2} ${y-8} ${x+7} ${y-4}" stroke="#8a2a26" stroke-width="1.5" fill="none"/><ellipse cx="${x+3}" cy="${y-5}" rx="1.6" ry=".8" fill="#fff" opacity=".7"/>`;
+ if(t==='IIc')b+=[[-6,-2,2.2],[3,2,2.6],[8,-4,1.6],[-1,5,1.5],[-10,4,1.3]].map(([dx,dy,r])=>`<circle cx="${x+dx}" cy="${y+dy}" r="${r}" fill="#4a2018" opacity=".85"/>`).join('');
+ return eFrame('wl',b,{cx:.45,cy:.4,tex:.3})}
+// ---- Hill: retroflexed view of GEJ with scope
+function hillImg(g){const x=60,y=40;const scope=`<circle cx="${x}" cy="${y}" r="9" fill="#1b1d21"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#5b6068" stroke-width="1"/><ellipse cx="${x-3}" cy="${y-4}" rx="3" ry="1.5" fill="#9aa1ab" opacity=".7"/><path d="M${x-9} ${y} L${x-9} -5 L${x+9} -5 L${x+9} ${y}Z" fill="#1b1d21"/><path d="M${x-6} -5 V${y-6}" stroke="#666b74" stroke-width="1.4" opacity=".7"/>`;
+ let b=glint([[22,70,3,1.2],[100,62,2.4,1]]);
+ const fold=(rx,ry,w,op)=>`<path d="M${x-rx} ${y+3} A${rx} ${ry} 0 0 0 ${x+rx} ${y+3}" stroke="#f3a78f" stroke-width="${w}" fill="none" opacity="${op}" stroke-linecap="round"/><path d="M${x-rx} ${y+5} A${rx} ${ry} 0 0 0 ${x+rx} ${y+5}" stroke="#7a2a22" stroke-width="${w*.35}" fill="none" opacity=".45" filter="#B1"/>`;
+ if(g==='I')b+=`<ellipse cx="${x}" cy="${y}" rx="13" ry="12" fill="#c96550"/>`+fold(16,15,7,.95)+scope;
+ if(g==='II')b+=`<ellipse cx="${x}" cy="${y}" rx="13.5" ry="12.5" fill="#5a1d18"/>`+fold(16,14,4,.85)+scope;
+ if(g==='III')b+=`<ellipse cx="${x}" cy="${y}" rx="16" ry="14.5" fill="#240705" filter="#B1"/>`+fold(18,16,1.6,.6)+scope;
+ if(g==='IV')b+=`<ellipse cx="${x}" cy="${y-1}" rx="24" ry="21" fill="#2a0906" filter="#B1"/><ellipse cx="${x}" cy="${y-3}" rx="20" ry="17" fill="#e7b9a8" opacity=".55" filter="#B2"/><ellipse cx="${x}" cy="${y-2}" rx="14" ry="12" fill="#1a0504"/>`+scope;
+ return eFrame('wl',b,{cx:.5,cy:.55,tex:.3})}
+// ---- varices: esophageal tube with bluish columns
+function varImg(F){const lx=60,ly=42,lr=F==='F3'?6:9;let b=tube(lx,ly,lr,6);const R=eR(F==='F1'?3:F==='F2'?5:9);
+ const cols=[0.6,2.7,4.6];const w=F==='F1'?2.6:F==='F2'?5:8.5;
+ for(const a of cols){const c=Math.cos(a),s=Math.sin(a);let pts=[];for(let r=lr+1;r<60;r+=4){const wob=F==='F1'?0:(R()-.5)*(F==='F2'?2.4:4);pts.push([lx+c*r*1.2-s*wob,ly+s*r+c*wob])}
+  const d='M'+pts.map(p=>f1(p[0])+' '+f1(p[1])).join(' L');
+  b+=`<path d="${d}" stroke="#4d5f93" stroke-width="${w+2}" fill="none" opacity=".35" filter="#B2" stroke-linecap="round"/><path d="${d}" stroke="#8697c4" stroke-width="${w}" fill="none" opacity=".85" stroke-linecap="round" filter="#B1"/><path d="${d}" stroke="#c7d0ea" stroke-width="${Math.max(.8,w*.22)}" fill="none" opacity=".7" transform="translate(${f1(-s*w*.25)} ${f1(c*w*.25)})"/>`;
+  if(F==='F3')for(let k=1;k<pts.length;k+=2)b+=`<circle cx="${f1(pts[k][0])}" cy="${f1(pts[k][1])}" r="${f1(w*.62)}" fill="#7d8ec0" opacity=".9" filter="#B1"/><circle cx="${f1(pts[k][0]-1)}" cy="${f1(pts[k][1]-1)}" r="${f1(w*.2)}" fill="#e3e8f6" opacity=".7"/>`}
+ b+=glint([[36,64,2.6,1.1],[88,24,2.2,.9]]);
+ return eFrame('es',b,{cx:.5,cy:.45,tex:.22})}
+// ---- NICE (non-magnified NBI/BLI, polyp on background)
+function niceImg(t){const x=60,y=48,R=eR(t==='NICE 1'?11:t==='NICE 2'?22:33);let b='';
+ // background capillaries (fine, faint)
+ for(let i=0;i<14;i++){const sx=R()*120,sy=R()*90;b+=`<path d="M${f1(sx)} ${f1(sy)} q${f1((R()-.5)*20)} ${f1((R()-.5)*14)} ${f1((R()-.5)*30)} ${f1((R()-.5)*20)}" stroke="#2d5a6b" stroke-width=".7" fill="none" opacity=".55"/>`}
+ const col=t==='NICE 1'?'#b9d2c2':t==='NICE 2'?'#8f6a46':'#5a3a26';
+ b+=`<ellipse cx="${x}" cy="${y+3}" rx="31" ry="23" fill="#0f1d1b" opacity=".55" filter="#B2"/><ellipse cx="${x}" cy="${y}" rx="29" ry="21" fill="${col}"/><ellipse cx="${x-5}" cy="${y-6}" rx="21" ry="13" fill="#fff" opacity=".16" filter="#B2"/><path d="M${x-27} ${y+5} Q${x} ${y+27} ${x+27} ${y+5}" stroke="#000" stroke-width="4" fill="none" opacity=".22" filter="#B2"/>`;
+ if(t==='NICE 1'){for(let i=0;i<70;i++){const a=R()*6.283,r=Math.sqrt(R())*25;const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r*.7;b+=`<circle cx="${f1(px)}" cy="${f1(py)}" r="${f1(.9+R()*.5)}" fill="${i%3?'#f4fbf7':'#4b6e66'}" opacity=".85"/>`}}
+ if(t==='NICE 2'){for(let i=0;i<34;i++){const a=R()*6.283,r=Math.sqrt(R())*23;const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r*.7,ang=R()*180;b+=`<ellipse cx="${f1(px)}" cy="${f1(py)}" rx="${f1(2.6+R()*1.8)}" ry="1.3" transform="rotate(${f1(ang)} ${f1(px)} ${f1(py)})" fill="#f2e6d4" stroke="#4b2714" stroke-width="1"/>`}}
+ if(t==='NICE 3'){b+=`<path d="M${x-14} ${y-8} Q${x-2} ${y-16} ${x+12} ${y-6} Q${x+20} ${y+6} ${x+4} ${y+12} Q${x-16} ${y+12} ${x-14} ${y-8}Z" fill="#2c1a10" opacity=".9" filter="#B1"/>`;
+  for(let i=0;i<12;i++){const px=x-24+R()*48,py=y-15+R()*30;b+=`<path d="M${f1(px)} ${f1(py)} l${f1((R()-.5)*9)} ${f1((R()-.5)*6)}" stroke="#1d0d06" stroke-width="${f1(1.4+R()*1.4)}" stroke-linecap="round"/>`}
+  for(let i=0;i<10;i++){const px=x-22+R()*44,py=y-14+R()*28;b+=`<circle cx="${f1(px)}" cy="${f1(py)}" r="${f1(.6+R())}" fill="#c9b49a" opacity=".6"/>`}}
+ b+=glint([[x-12,y-12,3.4,1.3],[x+16,y-8,1.8,.8,.7],[22,20,2.2,.9,.6]]);
+ return eFrame('nb',b,{cx:.5,cy:.5,tex:.25})}
+// ---- JNET (magnified surface/vessel pattern, full field)
+function jnetImg(t){const R=eR(t.length*17+t.charCodeAt(t.length-1));let b=`<rect width="120" height="90" fill="${t==='JNET 1'?'#a9c6b7':'#9c7a58'}" opacity=".85"/>`;
+ if(t==='JNET 1'){for(let yy=6;yy<90;yy+=8)for(let xx=6+((yy/8)%2)*4;xx<120;xx+=8)b+=`<circle cx="${f1(xx+(R()-.5)*1.2)}" cy="${f1(yy+(R()-.5)*1.2)}" r="1.6" fill="${(xx+yy)%3?'#f5fbf8':'#3f625a'}" opacity=".85"/>`}
+ else{const reg=t==='JNET 2A',ir=t==='JNET 2B',inv=t==='JNET 3';
+  // tubular pits with surrounding vessel network
+  for(let yy=4;yy<92;yy+=11)for(let xx=4+((yy/11)%2)*6;xx<124;xx+=12){
+   if(inv&&R()<.55)continue;
+   const jx=reg?0:(R()-.5)*(ir?6:9),jy=reg?0:(R()-.5)*(ir?5:8),rx=reg?4.2:3+R()*(ir?3.5:2),ry=reg?2.4:1.6+R()*(ir?2.2:1);
+   const cx=xx+jx,cy=yy+jy,a=reg?(yy%22?20:-20):R()*180;
+   const sw=reg?1.4:ir?(0.8+R()*2.2):(1.5+R()*2.5);
+   if(!inv||R()<.5)b+=`<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx+1.8)}" ry="${f1(ry+1.8)}" transform="rotate(${f1(a)} ${f1(cx)} ${f1(cy)})" fill="none" stroke="#3a1a0c" stroke-width="${f1(sw)}" ${inv||ir?`stroke-dasharray="${f1(3+R()*6)} ${f1(inv?3+R()*5:R()*2)}"`:''}/>`;
+   if(!inv)b+=`<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" transform="rotate(${f1(a)} ${f1(cx)} ${f1(cy)})" fill="#f1e5d0" opacity=".9"/>`}
+  if(inv){b+=`<path d="M30 30 Q55 18 80 34 Q92 52 70 64 Q44 70 30 56 Q22 42 30 30Z" fill="#6b4a32" opacity=".85" filter="#B1"/>`;for(let i=0;i<5;i++){const px=36+R()*44,py=30+R()*30;b+=`<path d="M${f1(px)} ${f1(py)} l${f1((R()-.5)*16)} ${f1((R()-.5)*10)}" stroke="#2a1006" stroke-width="${f1(2.5+R()*2)}" stroke-linecap="round"/>`}}}
+ b+=glint([[30,22,2.6,1],[92,66,2,.8,.7]]);
+ return eFrame('nb',b,{cx:.5,cy:.5,tex:.2,freq:.12})}
+if(typeof module!=='undefined')module.exports={laImg,ulImg,hillImg,varImg,niceImg,jnetImg};
+
+const REF={
+paris:{t:'Paris sınıflaması (yandan görünüm)',it:Object.keys(PSV).map(k=>[k,sv(90,44,PSV[k]),PD[k]])},
+lst:{t:'Lateral yayılan tümör (LST)',it:Object.entries(LST).map(([k,v])=>[k,'',v])},
+hill:{t:'Hill derecesi (retrofleksiyonda ÖGB)',it:[['I',hillSv(9,6),'Skopa sıkıca yapışan belirgin doku katlantısı'],['II',hillSv(12,4),'Katlantı var; solunumla açılıp hızla kapanıyor'],['III',hillSv(16,1.5),'Katlantı belirsiz; hiatus açık olabilir, skop sıkı sarılmıyor'],['IV',hillSv(21,0,1),'Katlantı yok; ÖGB geniş açık, hiatal herni; özofagus epiteli görülebilir']]},
+la:{t:'Los Angeles (mukozal kırıklar)',it:[['A',laSv(ero(315,14,20.5,7)),'≤5 mm kırık; iki kıvrım tepesi arasında devam etmiyor'],['B',laSv(ero(315,14,30,6)+ero(45,14,26,5)),'>5 mm kırık; iki kıvrım tepesi arasında devam etmiyor'],['C',laSv(lsec(225,345,14,20)+ero(225,14,27,6)+ero(270,14,29.5,6)+ero(315,14,26,6)),'En az iki kıvrım tepesi arasında devamlı; çevrenin <%75\'i'],['D',laSv(lsec(-50,260,14,23)+ero(0,14,29,6)+ero(90,14,28,6)+ero(180,14,29,6)),'Çevrenin ≥%75\'i']]},
+forrest:{t:'Forrest (ülser kanama bulgusu)',it:[['Ia',ulSv(`<circle cx="40" cy="31" r="2.5" fill="${BL}"/><path d="M40 30 L36 6 M40 30 L40 4 M40 30 L44 6" stroke="${BL}" stroke-width="2"/>`),'Fışkırır tarzda aktif kanama'],['Ib',ulSv(`<circle cx="40" cy="31" r="2.5" fill="${BL}"/><path d="M40 29 Q46 27 47 33 M36 29 Q32 28 32 33" stroke="${BL}" stroke-width="2" fill="none"/><circle cx="47" cy="35" r="1.5" fill="${BL}"/>`),'Sızıntı tarzında kanama'],['IIa',ulSv(`<circle cx="40" cy="30" r="4" fill="#8e2a3a" stroke="#5c1622"/>`),'Görünür damar (kanamayan)'],['IIb',ulSv(`<ellipse cx="40" cy="29" rx="9" ry="5" fill="#5c1622"/>`),'Yapışık pıhtı'],['IIc',ulSv(`<circle cx="35" cy="32.5" r="1.8" fill="#4a2a2a"/><circle cx="44" cy="32" r="1.5" fill="#4a2a2a"/>`),'Düz pigmente nokta'],['III',ulSv(''),'Temiz tabanlı ülser']]},
+boston:{t:'Boston barsak hazırlık skoru (her segment 0–3)',it:[['0',bosSv(`<rect x="4" y="7" width="72" height="26" rx="5" fill="${ST}"/>`),'Temizlenemeyen katı gaita; mukoza görülmüyor'],['1',bosSv(blob(14,14,6)+blob(34,26,7)+blob(55,15,6)+blob(68,27,5)+`<rect x="4" y="27" width="72" height="7" fill="#b08a4a" opacity=".7"/>`),'Mukozanın bir kısmı görülüyor; boyanma, gaita ya da bulanık sıvı'],['2',bosSv(blob(22,24,2.5)+blob(50,14,2)+blob(64,26,2)),'Az miktarda kalıntı; mukoza iyi görülüyor'],['3',bosSv(''),'Tüm mukoza kalıntısız, iyi görülüyor']]},
+hara:{t:'Haraldsson papilla sınıflaması (önden görünüm)',it:[['Tip 1, düzenli',papSv(`<ellipse cx="28" cy="27" rx="11" ry="9" fill="${MD}"/><circle cx="28" cy="25" r="2" fill="${DK}"/>`),'Belirgin özelliği olmayan klasik görünüm'],['Tip 2, küçük',papSv(`<ellipse cx="28" cy="27" rx="5" ry="4" fill="#cf8679"/><circle cx="28" cy="26.5" r="1.3" fill="${DK}"/>`),'Küçük, düz; genellikle ≤3 mm'],['Tip 3, çıkıntılı / sarkık',papSv(`<path d="M18 16 Q28 10 38 16 Q42 34 28 48 Q14 34 18 16 Z" fill="${MD}" stroke="#8f4a42"/><circle cx="28" cy="20" r="2" fill="${DK}"/>`),'Lümene çıkıntı yapan ya da aşağı sarkan papilla'],['Tip 4, kıvrımlı / sırtlı',papSv(`<ellipse cx="28" cy="24" rx="10" ry="8" fill="${MD}"/><circle cx="28" cy="22" r="2" fill="${DK}"/><path d="M28 24 L28 50 M24 30 L23 48 M32 30 L33 48" stroke="#8f4a42" stroke-width="2"/>`),'Ağızdan distale uzanan kıvrım ya da sırt']]},
+prag:{t:'Prag C ve M (Barrett)',it:[['C ve M',sv(110,92,`<rect x="30" y="4" width="34" height="66" fill="${MU}" stroke="${MD}"/><rect x="30" y="44" width="34" height="26" fill="${SL}"/><path d="M40 44 L44 20 L52 20 L54 44 Z" fill="${SL}"/><path d="M20 70 Q47 92 74 70 L74 90 L20 90 Z" fill="${MU}" stroke="${MD}"/>`+[30,40,50,60].map(x=>`<path d="M${x} 72 Q${x+3} 82 ${x} 90" stroke="${MD}" fill="none"/>`).join('')+`<line x1="24" y1="70" x2="70" y2="70" stroke="#222" stroke-dasharray="3 2"/><path d="M70 44 h6 v26 h-6" fill="none" stroke="#222"/><text x="79" y="60" font-size="9" fill="currentColor">C</text><path d="M86 20 h6 v50 h-6" fill="none" stroke="#222"/><text x="95" y="48" font-size="9" fill="currentColor">M</text><text x="0" y="74" font-size="7" fill="currentColor">ÖGB</text>`),'C: çevresel Barrett\'in ÖGB\'den yüksekliği. M: dil uzantıları dahil en üst nokta. ÖGB = gastrik kıvrımların üst ucu.']]},
+sydney:{t:'Güncellenmiş Sydney biyopsi yerleri',it:[['5 biyopsi',sv(110,90,`<path d="M44 4 C28 2 14 14 14 32 C14 58 30 82 60 84 C78 85 92 78 100 68 L106 62 L98 56 C90 64 78 68 68 66 C56 64 52 54 52 40 L52 4 Z" fill="${MU}" stroke="${MD}"/>`+[[78,70,'A1'],[80,79,'A2'],[52,55,'IA'],[47,26,'B1'],[19,42,'B2']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r="3" fill="${BL}"/><text x="${x+4}" y="${y-3}" font-size="8" fill="currentColor">${l}</text>`).join('')),'A1–A2: antrum küçük ve büyük kurvatür, pilordan 2–3 cm. IA: insisura angularis. B1: korpus küçük kurvatür, angulusun ~4 cm proksimali. B2: korpus büyük kurvatür ortası.']]},
+nice:{t:'NICE (BLI/NBI ile kolorektal polip)',it:[['NICE 1','','Zemin ile aynı ya da açık renk; damar yok ya da seyrek; düzgün beyaz/koyu noktalar. Hiperplastik / SSL'],['NICE 2','','Zeminden kahverengi; beyaz yapıları çevreleyen kahverengi damarlar; oval, tübüler ya da dallı yapı. Adenom'],['NICE 3','','Koyu kahverengi; damar kesintisi ya da kaybı; amorf ya da kaybolmuş yüzey. Derin submukozal invaziv kanser']]},
+jnet:{t:'JNET (büyütmeli BLI/NBI)',it:[['JNET 1','','Damar görünmez; çevreye benzer düzenli noktalar. Hiperplastik / SSL'],['JNET 2A','','Düzenli kalibre ve dağılımlı damar; düzenli yüzey. Düşük dereceli displazi'],['JNET 2B','','Değişken kalibre, düzensiz dağılım; düzensiz ya da belirsiz yüzey. Yüksek derece / yüzeyel SM invazyon'],['JNET 3','','Seyrek damar alanları, kalın damarlarda kesinti; amorf yüzey. Derin SM invazyon']]},
+varis:{t:'Özofagus varis boyutu',it:[['Küçük (F1)',varSv(3),'Düz, küçük varisler'],['Orta (F2)',varSv(5.5),'Genişlemiş, kıvrımlı; lümenin <1/3\'ü'],['Büyük (F3)',varSv(8.5),'Büyük, boğumlu; lümenin >1/3\'ü']]}};
+REF.asa={t:'ASA fiziksel durum sınıflaması (ASA 2020)',it:[['ASA I','','Sağlıklı, sigara içmeyen, alkolü yok ya da çok az'],['ASA II','','Hafif sistemik hastalık: iyi kontrollü DM ya da HT, sigara, sosyal alkol, gebelik, obezite (VKİ 30–40), hafif akciğer hastalığı'],['ASA III','','Ciddi sistemik hastalık: kötü kontrollü DM ya da HT, KOAH, morbid obezite (VKİ ≥40), aktif hepatit, alkol bağımlılığı, kalp pili, orta derecede EF düşüklüğü, düzenli diyaliz, 3 aydan eski Mİ, SVO, TIA ya da koroner stent'],['ASA IV','','Yaşamı sürekli tehdit eden ciddi sistemik hastalık: son 3 ayda Mİ, SVO, TIA ya da koroner stent, süren kardiyak iskemi, ağır kapak hastalığı, ağır EF düşüklüğü, sepsis, DİK, ARDS, diyaliz almayan son dönem böbrek yetmezliği'],['ASA V','','İşlem yapılmazsa yaşaması beklenmeyen, ölümcül durumdaki hasta'],['E eki','','Acil işlemde sınıfın yanına E eklenir (örn. ASA III-E)']]};
+REF.la.it.forEach(x=>x[1]=laImg(x[0]));REF.forrest.it.forEach(x=>x[1]=ulImg(x[0]));REF.hill.it.forEach(x=>x[1]=hillImg(x[0]));REF.varis.it.forEach(x=>x[1]=varImg(x[0].match(/F\d/)[0]));REF.nice.it.forEach(x=>x[1]=niceImg(x[0]));REF.jnet.it.forEach(x=>x[1]=jnetImg(x[0]));
+const ENDO=new Set(['la','forrest','hill','varis','nice','jnet']);
+const BIS=t=>{const D='stroke="'+ST+'" stroke-width="5" stroke-linecap="round" fill="none"',X='stroke="'+BL+'" stroke-width="8" stroke-linecap="round" fill="none"';let b=`<path d="M45 88 L45 48 M45 48 L28 30 M28 30 L16 10 M28 30 L34 9 M45 48 L63 31 M63 31 L58 9 M63 31 L78 12" ${D}/>`;const C=`<path d="M45 56 L45 47 M39 42 L45 47 L51 42" ${X}/>`,R=`<path d="M45 48 L28 30 L22 20 M28 30 L31 20" ${X}/>`,Lf=`<path d="M45 48 L63 31 L60 20 M63 31 L70 21" ${X}/>`;b+={I:`<path d="M45 60 L45 72" ${X}/>`,II:C,IIIa:C+R,IIIb:C+Lf,IV:C+R+Lf}[t];return sv(90,92,b+'<text x="2" y="90" font-size="7" fill="currentColor">Koledok</text><text x="2" y="8" font-size="7" fill="currentColor">Sağ</text><text x="74" y="8" font-size="7" fill="currentColor">Sol</text>')};
+Object.assign(REF,{bismuth:{t:'Bismuth–Corlette (hiler darlık)',it:[['Tip I',BIS('I'),'Ortak hepatik kanalda, konfluensin altında; konfluens açık.'],['Tip II',BIS('II'),'Konfluensi tutar; sağ ve sol hepatik kanallar birbirinden ayrılmış.'],['Tip IIIa',BIS('IIIa'),'Konfluens ve sağ hepatik kanal (ikinci dereceye uzanır).'],['Tip IIIb',BIS('IIIb'),'Konfluens ve sol hepatik kanal (ikinci dereceye uzanır).'],['Tip IV',BIS('IV'),'Konfluens ve her iki hepatik kanal ya da multifokal tutulum.']]}});
+Object.assign(REF,{bxUgi:{t:'Biyopsi nasıl alınır (üst GİS)',tx:1,it:[['Mide: Güncellenmiş Sydney','','Antrum 2 (pilordan 2–3 cm, küçük ve büyük kurvatür), insisura 1, korpus 2 (küçük kurvatürde angulusun ~4 cm proksimali, büyük kurvatür ortası). Antrum + insisura ve korpus ayrı kaplarda (MAPS II). OLGA / OLGIM evrelemesi için gerekir.'],['H. pylori için','','Testten önce PPI 2 hafta, antibiyotik ve bizmut 4 hafta kesilmiş olmalı (Maastricht VI). Antrum ve korpustan biyopsi; yalnız antrum yanlış negatif verebilir.'],['Eozinofilik özofajit','','Özofagus normal görünse de en az 6 biyopsi: proksimal / orta ve distal özofagustan, halka, çizgi, beyaz eksüda gibi anormal alanlardan hedefli. Seviyeler ayrı kaplarda. Tanı eşiği ≥15 eozinofil / HPF.'],['Barrett: Seattle protokolü','','Önce görünür lezyonlardan hedefli biyopsi, sonra her 2 cm’de 4 kadran (displazi öyküsünde her 1 cm). Her seviye ayrı kapta.'],['Çölyak','','Glutenli diyetteyken D2’den en az 4 + bulbustan 1–2 biyopsi, ayrı kaplarda.'],['Mide ülseri','','Malignite dışlamak için ülser kenarından, dört kadrandan en az 6 biyopsi. İyileşmeyi 6–8 hafta sonra kontrol endoskopi ile doğrula.']]},bxAlt:{t:'Biyopsi nasıl alınır (kolon)',tx:1,it:[['İBH tanısı (ECCO)','','Terminal ileum ve 5 kolon segmentinden (çekum / asendan, transvers, inen, sigmoid, rektum) en az ikişer biyopsi, normal görünen mukoza dahil. Her segment ayrı kapta.'],['Mikroskopik kolit','','Sağ ve sol kolondan en az ikişer biyopsi, ayrı kaplarda. Yalnız rektum ya da sigmoid biyopsisi yetersiz kalabilir.'],['İBH displazi sürveyansı','','Kromoendoskopi ile hedefli biyopsi önerilir. Standart görüntülemede her 10 cm’de 4 kadran random biyopsi; görünür lezyonlar ayrı kapta.'],['Polip ve kitle','','Rezeke edilemeyen kitleden çoklu biyopsi, nekrotik merkezden değil kenardan. Endoskopik rezeksiyon planlanan lezyondan gereksiz biyopsi alma; fibrozis yapar.']]}});
+const RMAP={asa:'asa',paris:'paris',parisE:'paris',hill:'hill',la:'la',forrest:'forrest',dForrest:'forrest',bR:'boston',hara:'hara',bC:'prag',mBx:['sydney','bxUgi'],ibhBx:'bxAlt',darlik:'bismuth',nice:'nice',jnet:'jnet',jnetE:'jnet',varis:'varis'};
+const openR=new Set();
+function refHtml(f,k){const id=RMAP[f.id];if(!id)return '';const keys=[].concat(id);if(id==='paris'&&f.op&&f.op.some(o=>/^LST/.test(o)))keys.push('lst');
+ return `<details class="ref" data-ref="${k}"${openR.has(k)?' open':''}><summary>${keys.every(x=>REF[x].tx)?'bilgi':'görsel'}</summary>${keys.map(x=>`<div class="rt">${esc(REF[x].t)}</div>${(RIMG[x]||[]).map(([n,c])=>`<figure class="rf"><img data-img="${n}" alt="${esc(IALT[n])}">${c?`<figcaption>${esc(c)}</figcaption>`:''}</figure>`).join('')}<div class="rg${REF[x].tx?' tx':''}">${REF[x].it.map(([l,s,d])=>`<div class="rc">${s}<b>${esc(l)}</b><span>${esc(d)}</span></div>`).join('')}</div>`).join('')}<p class="rn">${keys.some(x=>ENDO.has(x))?'Görseller bu site için çizilmiş temsili çizimlerdir; gerçek hasta görüntüsü değildir, ölçekli değildir.':keys.every(x=>REF[x].tx)?'Kılavuz özetidir; kurum protokolüne göre uyarla.':'Şematik çizim, ölçekli değildir.'}</p></details>`}
+
+function fld(f,v,k,vis){if(!vis)return '';
+ if(f.t==='yn')return `<div class="fl" data-fk="${k}"><button type="button" class="chip tg" data-k="${k}" data-yn="1" aria-pressed="${!!v}">${esc(f.l)}</button>${refHtml(f,k)}</div>`;
+ if(f.t==='one'||f.t==='many'){const on=o=>f.t==='one'?v===o:Array.isArray(v)&&v.includes(o);
+  return `<div class="fl" data-fk="${k}" role="group" aria-label="${esc(f.l)}"><span class="lb">${esc(f.l)}</span><div class="chips">${f.op.map(o=>`<button type="button" class="chip" data-k="${k}" data-v="${esc(o)}" aria-pressed="${on(o)}">${esc(o)}</button>`).join('')}</div>${refHtml(f,k)}</div>`}
+ if(f.t==='num'&&f.pre){const iv=f.pre.includes(String(v))?'':v;
+  return `<div class="fl" data-fk="${k}" role="group" aria-label="${esc(f.l)}"><span class="lb">${esc(f.l)}</span><div class="chips">${f.pre.map(o=>`<button type="button" class="chip" data-k="${k}" data-v="${esc(o)}" aria-pressed="${String(v)===o}">${esc(o)}</button>`).join('')}<input class="mini" data-k="${k}" type="number" inputmode="decimal" step="any" value="${esc(iv)}" placeholder="diğer" aria-label="${esc(f.l)}, diğer değer"></div>${refHtml(f,k)}</div>`}
+ return `<label class="fl" data-fk="${k}"><span class="lb">${esc(f.l)}</span><input id="f-${cur}-${k.replace(/\./g,'-')}" data-k="${k}" type="${f.t==='num'?'number':'text'}" ${f.t==='num'?'inputmode="decimal" step="any"':''} value="${esc(v)}" placeholder="${esc(f.ph||'')}"></label>`}
+function render(){const s=st();
+ [...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.p===cur));document.documentElement.dataset.p=cur;
+ const pr=PRE[cur]||[];
+ const ut=Object.keys(TPL[cur]||{});
+ form.innerHTML=`<section class="grp pre"><h2>Hazır şablon</h2><p class="hint">Tek dokunuşla doldurur, sonra istediğini değiştir.</p><div class="chips">${pr.map((x,i)=>`<button type="button" class="chip ps" data-pre="${i}">${esc(x[0])}</button>`).join('')}${ut.map(n=>`<button type="button" class="chip ps us" data-upre="${esc(n)}">★ ${esc(n)}</button>`).join('')}</div>
+<details class="tp"${tpOpen?' open':''}><summary>Şablonlarım (${ut.length})</summary>
+<div class="tpr"><input id="tpName" type="text" placeholder="Şablon adı" aria-label="Şablon adı" maxlength="60"><button type="button" class="btn sm" data-tsave="1">Şu anki seçimleri kaydet</button></div>
+${ut.length?`<ul class="tpl">${ut.map(n=>`<li><span>${esc(n)}</span><button type="button" class="btn sm" data-tren="${esc(n)}">Ad değiştir</button><button type="button" class="btn sm" data-tdel="${esc(n)}">Sil</button></li>`).join('')}</ul>`:''}
+<div class="tpr"><button type="button" class="btn sm" data-texp="1">Dışa aktar (dosya)</button><label class="btn sm">İçe aktar<input type="file" accept=".json,application/json" data-timp="1" hidden></label></div>
+<p class="hint">${tpMsg?esc(tpMsg)+' ':''}Kayıtlı şablonlar yalnız bu bilgisayardaki bu tarayıcıda durur; başka bilgisayar için dışa aktarıp orada içe aktarın. Şablona hasta bilgisi yazmayın.</p></details></section>`+P[cur].groups.map((g,gi)=>{
+  if(g.rep){const items=s.reps[g.rep];
+   return `<section class="grp"><h2>${esc(g.g)}</h2>${items.map((it,i)=>`<div class="rep"><h3>${esc(g.item)} ${i+1}<button type="button" class="btn sm" data-del="${g.rep}.${i}">Sil</button></h3>${g.f.map(f=>fld(f,it[f.id],`${g.rep}.${i}.${f.id}`,!f.w||f.w(it,s))).join('')}</div>`).join('')}<button type="button" class="btn" data-add="${gi}">+ ${esc(g.item)} ekle</button><div style="height:10px"></div></section>`}
+  return `<section class="grp"><h2>${esc(g.g)}</h2>${g.f.map(f=>fld(f,s[f.id],f.id,!f.w||f.w(s))).join('')}</section>`}).join('');
+ fillImg();out()}
+function out(){secs=build(cur,st(),first.checked);
+ const M=miss(cur,st()),MS=new Set(M.map(x=>x[0])),mb=document.getElementById('miss');
+ form.querySelectorAll('[data-fk]').forEach(el=>el.classList.toggle('req',MS.has(el.dataset.fk)));
+ mb.hidden=!M.length;document.querySelectorAll('#cpAll,#cpAll2').forEach(b=>b.classList.toggle('dis',!!M.length));mb.innerHTML=M.length?'<b>Doldurulması gereken alan'+(M.length>1?'lar':'')+' ('+M.length+'). Doldurulmadan kopyalanmaz.</b><ul>'+M.map(x=>'<li>'+esc(x[1])+'</li>').join('')+'</ul>':'';
+ rep.innerHTML=`<p class="rtt">${esc(TITLE[cur])}</p>`+secs.map(([h,t,f],i)=>`<div class="sec${f==='hdr'?' hd':''}"><div class="sh"><p class="ln"><b class="lb">${esc(h)}:</b>${t?(t.includes('\n')?'\n':' ')+(f==='tani'?'<b class="tn">'+esc(t)+'</b>':esc(t)):''}</p>${f==='hdr'?'':`<button type="button" class="btn sm" data-cp="${i}">Kopyala</button>`}</div></div>`).join('')}
+function fdef(k){const p=k.split('.');if(p.length===3){const g=P[cur].groups.find(g=>g.rep===p[0]);return g.f.find(f=>f.id===p[2])}for(const g of P[cur].groups)if(!g.rep){const f=g.f.find(f=>f.id===k);if(f)return f}}
+function get(k){const s=st(),p=k.split('.');return p.length===3?s.reps[p[0]][+p[1]][p[2]]:s[k]}
+function set(k,v){const s=st(),p=k.split('.');if(p.length===3)s.reps[p[0]][+p[1]][p[2]]=v;else s[k]=v;
+ if(cur==='ogd'&&(k==='zc'||k==='kc')){const a=s.zc,b=s.kc;if(a!==''&&a!=null&&b!==''&&b!=null&&!isNaN(+a)&&!isNaN(+b)){if(+b-+a>=2){if(s.hh!=='Paraözofageal / mikst')s.hh='Kayma tipi'}else if(s.hh==='Kayma tipi'){s.hh='Yok';s.hhCm=''}}}
+ if(cur==='ogd'&&k==='les'){if(v==='Skobu sıkı sarıyor'){if(!s.hill)s.hill='I'}else if(s.hill==='I')s.hill=''}}
+async function copy(list,btn,title){const M=miss(cur,st());
+ if(M.length){const lb=btn.textContent;btn.textContent='Önce eksikleri doldurun';setTimeout(()=>btn.textContent=lb,1800);const mb=document.getElementById('miss');mb.classList.add('flash');setTimeout(()=>mb.classList.remove('flash'),1200);const f=form.querySelector('.fl.req');if(f)f.scrollIntoView({behavior:'smooth',block:'center'});return}
+ const lab=btn.textContent,plain=toText(list,title),html=toHtml(list,title);let ok=false;
+ try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);ok=true}}catch(e){}
+ if(!ok){const f=e=>{e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',plain);e.preventDefault()};
+  document.addEventListener('copy',f);try{ok=document.execCommand('copy')}catch(_){}document.removeEventListener('copy',f)}
+ if(!ok){try{await navigator.clipboard.writeText(plain);ok=true}catch(e){}}
+ if(!ok){const ta=document.createElement('textarea');ta.value=plain;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}
+ btn.textContent=ok?'Kopyalandı':'Kopyalanamadı';setTimeout(()=>btn.textContent=lab,1500)}
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;cur=b.dataset.p;render()});
+form.addEventListener('click',e=>{const s=st();
+ const ps=e.target.closest('[data-pre]');if(ps){S[cur]=preset(cur,+ps.dataset.pre);render();return}
+ const up=e.target.closest('[data-upre]');if(up){const t=(TPL[cur]||{})[up.dataset.upre];if(t){S[cur]=Object.assign(init(cur),JSON.parse(JSON.stringify(t)));S[cur].endik=[];render()}return}
+ const nmI=()=>(form.querySelector('#tpName').value||'').trim();
+ if(e.target.closest('[data-tsave]')){const n=nmI();tpOpen=true;if(!n){tpMsg='Önce şablon adı yazın.'}else{tAdd(cur,n,s);tpMsg=tStore()?'"'+n+'" kaydedildi.':'Bu tarayıcı kaydetmeye izin vermedi; Dışa aktar ile dosyaya alın.'}render();return}
+ const tr=e.target.closest('[data-tren]');if(tr){const o=tr.dataset.tren,n=nmI();tpOpen=true;if(!n){tpMsg='Yeni adı yukarıdaki kutuya yazıp tekrar Ad değiştir\'e basın.'}else if(n!==o){TPL[cur][n]=TPL[cur][o];delete TPL[cur][o];tStore();tpMsg='Adı "'+n+'" oldu.'}render();return}
+ const td=e.target.closest('[data-tdel]');if(td){delete (TPL[cur]||{})[td.dataset.tdel];tStore();tpOpen=true;tpMsg='Silindi.';render();return}
+ if(e.target.closest('[data-texp]')){const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({app:'endoskopi-rapor-yazici',v:1,tpl:TPL},null,1));a.download='era-sablonlari.json';document.body.appendChild(a);a.click();a.remove();return}
+ const a=e.target.closest('[data-add]');if(a){const g=P[cur].groups[+a.dataset.add];s.reps[g.rep].push(newItem(g));render();return}
+ const d=e.target.closest('[data-del]');if(d){const [r,i]=d.dataset.del.split('.');s.reps[r].splice(+i,1);render();return}
+ const c=e.target.closest('.chip');if(!c)return;const k=c.dataset.k,f=fdef(k);
+ if(c.dataset.yn)set(k,!get(k));
+ else if(f.t==='one'||f.t==='num'){const v=c.dataset.v;set(k,get(k)===v?'':v)}
+ else{const v=c.dataset.v;let a=[...(get(k)||[])];
+  if(a.includes(v))a=a.filter(x=>x!==v);else if(f.ex&&v===f.op[0])a=[v];else{a.push(v);if(f.ex)a=a.filter(x=>x!==f.op[0])}
+  if(f.ex&&!a.length)a=[f.op[0]];set(k,a)}
+ const y=scrollY;render();scrollTo(0,y);
+ const nb=form.querySelector(`[data-k="${CSS.escape(k)}"]${c.dataset.v!=null?`[data-v="${CSS.escape(c.dataset.v)}"]`:''}`);if(nb)nb.focus({preventScroll:true})});
+form.addEventListener('change',e=>{const f=e.target.closest('[data-timp]');if(!f||!f.files||!f.files[0])return;const r=new FileReader();
+ r.onload=()=>{let k=0;try{const d=JSON.parse(r.result),t=d&&d.tpl;if(t&&typeof t==='object')for(const p of Object.keys(t))if(P[p]&&t[p]&&typeof t[p]==='object')for(const n of Object.keys(t[p])){tAdd(p,n,t[p][n]);k++}}catch(_){}
+  tpOpen=true;tpMsg=k?k+' şablon içe aktarıldı.'+(tStore()?'':' (Bu tarayıcı kalıcı kaydetmeye izin vermedi.)'):'Dosya okunamadı.';render()};r.readAsText(f.files[0])});
+form.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;set(k,e.target.value);if(e.target.classList.contains('mini'))form.querySelectorAll(`.chip[data-k="${CSS.escape(k)}"]`).forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===e.target.value));out()});
+rep.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)copy([secs[+b.dataset.cp]],b)});
+const KU='eraKullanici',KR='eraKayitlar1';let kLock=false,KY=[],kUser='',kAsk=false,kMsg='',kOpen=false,kDel=false;
+try{KY=JSON.parse(localStorage.getItem(KR)||'[]')||[]}catch(e){KY=[]}try{kUser=localStorage.getItem(KU)||''}catch(e){}
+const kSave=()=>{try{localStorage.setItem(KR,JSON.stringify(KY));return true}catch(e){return false}};
+const kNext=()=>{const sv=ERAH.next&&ERAH.next();if(sv)return sv;const u=kUser.trim();if(!u)return '';return u+'-'+(KY.filter(r=>r.u===u).reduce((m,r)=>Math.max(m,r.n),0)+1)};
+const KH=['Kayıt no','Tarih','Kullanıcı','İşlem','Endikasyon','Oda','İnceleme süresi (dk)','Fotoğraf','Çekilme süresi (dk)','Ulaşılan nokta','Boston (sağ/transvers/sol)','Polip sayısı','Rezeke polip','Biyopsi','Komplikasyon','Tanı'];
+function kRec(no){const s=st(),t=(secs.find(x=>x[0]==='Tanı')||[])[1]||'',b=(secs.find(x=>x[0]==='Biyopsi')||[])[1]||'',pl=(s.reps&&s.reps.pol)||[];
+ return {no,u:kUser.trim(),n:+no.split('-').pop(),t:new Date().toLocaleString('tr-TR'),r:[no,new Date().toLocaleString('tr-TR'),kUser.trim(),TITLE[cur],(s.endik||[]).join('; '),s.oda||'',s.sure||'',s.foto||'',s.cekilme||'',s.ulasK||s.ulas||'',[s.bR,s.bT,s.bL].filter(x=>x!==''&&x!=null).join('/'),pl.length||'',pl.filter(x=>x.rez&&!['Yalnız biyopsi','Rezeksiyon yapılmadı'].includes(x.rez)).length||'',/alınmadı\.?$/.test(b)?'Hayır':'Evet',(s.komp||[]).join('; '),t.replace(/\n/g,' ')]}}
+function kShow(){const el=document.getElementById('kyt');if(!el)return;const no=kNext();
+ el.innerHTML=`<div class="kr"><label for="kU">Kullanıcı</label><input id="kU" type="text" maxlength="20" placeholder="kısaltma, örn. OT" value="${esc(kUser)}"${kLock?' disabled title="Hesabından geliyor"':''}><span>Kayıt no: <b class="no">${no?esc(no):'—'}</b></span></div>`+
+ (kAsk?`<div class="cf"><b>Rapor <span class="no">${no?esc(no):'—'}</span> numarasıyla kaydedilip kopyalanacak. Emin misiniz?</b>${no?'':'<p class="hint" style="margin:4px 0 0">Önce kullanıcı kısaltmanızı yazın.</p>'}<div class="kr" style="margin-top:6px"><button type="button" class="btn pri sm" data-kok="1">Kaydet ve kopyala</button><button type="button" class="btn sm" data-kno="1">Vazgeç</button></div></div>`:'')+
+ (kMsg?`<p class="hint" style="margin:6px 0 0">${esc(kMsg)}</p>`:'')+
+ `<details${kOpen?' open':''} data-kl="1"><summary>Kayıtlar (${KY.length})</summary>${KY.length?`<p class="hint" style="margin:4px 0">Son kayıtlar: ${KY.slice(-5).reverse().map(r=>esc(r.no+' · '+r.r[3])).join(', ')}</p>`:''}<div class="kr"><button type="button" class="btn sm" data-kcp="1">Tabloyu kopyala (Excel)</button><button type="button" class="btn sm" data-kdel="1">${kDel?'Emin misiniz? Tekrar basın':'Tümünü sil'}</button></div><p class="hint" style="margin:6px 0 0">Kayıtlar yalnız bu bilgisayardaki bu tarayıcıda durur; hasta kimliği içermez. Toplamak için tabloyu kopyalayıp Excel'e yapıştırın.</p></details>`}
+async function kTxt(t,btn){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}if(!ok){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}if(btn)btn.textContent=ok?'Kopyalandı':'Kopyalanamadı'}
+const kyt=document.getElementById('kyt');
+kyt.addEventListener('input',e=>{if(e.target.id!=='kU')return;kUser=e.target.value;try{localStorage.setItem(KU,kUser.trim())}catch(_){}const no=kNext();kyt.querySelectorAll('.no').forEach(x=>x.textContent=no||'—')});
+kyt.addEventListener('toggle',e=>{if(e.target.dataset&&e.target.dataset.kl)kOpen=e.target.open},true);
+kyt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.kno){kAsk=false;kMsg='';kShow();return}
+ if(b.dataset.kok){const no=kNext();if(!no){kMsg='Önce kullanıcı kısaltmanızı yazın.';kShow();const i=document.getElementById('kU');if(i)i.focus();return}
+  if(miss(cur,st()).length){kAsk=false;kShow();copy(secs,document.getElementById('cpAll'),TITLE[cur]);return}
+  KY.push(kRec(no));if(ERAH.rec)ERAH.rec(KY[KY.length-1],cur);const ok=kSave();kAsk=false;kDel=false;kMsg=no+' kaydedildi ve rapor kopyalandı.'+(ok?'':' Tarayıcı kaydı kalıcı tutmaya izin vermedi.');
+  copy(secs,document.getElementById('cpAll'),TITLE[cur]);kShow();return}
+ if(b.dataset.kcp){kTxt([KH,...KY.map(r=>r.r)].map(a=>a.map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')).join('\n'),b);return}
+ if(b.dataset.kdel){if(!kDel){kDel=true;kShow();return}KY=[];kSave();kDel=false;kMsg='Kayıtlar silindi.';kShow()}});
+kShow();
+Object.assign(ERAH,{getTPL:()=>TPL,setTPL:t=>{TPL=t&&typeof t==='object'?t:{};try{localStorage.setItem(TK,JSON.stringify(TPL))}catch(e){}render()},setUser:(k,l)=>{kLock=!!l;if(l)kUser=k||'';else{try{kUser=localStorage.getItem(KU)||''}catch(e){kUser=''}}kShow()},title:p=>TITLE[p]||p,name:p=>(P[p]&&P[p].name)||p,procs:()=>Object.keys(P),copyText:kTxt});
+for(const id of ['cpAll','cpAll2'])document.getElementById(id).addEventListener('click',e=>{if(miss(cur,st()).length){copy(secs,e.currentTarget,TITLE[cur]);return}kAsk=true;kMsg='';kDel=false;kShow();kyt.scrollIntoView({block:'nearest',behavior:'smooth'});const i=document.getElementById('kU');if(i&&!kUser.trim())i.focus()});
+document.getElementById('reset').addEventListener('click',()=>{S[cur]=init(cur);render()});
+document.getElementById('goRep').addEventListener('click',()=>document.getElementById('out').scrollIntoView({behavior:'smooth'}));
+first.addEventListener('change',out);
+form.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('tp')){tpOpen=d.open;return}if(!d.dataset||!d.dataset.ref)return;d.open?openR.add(d.dataset.ref):openR.delete(d.dataset.ref);if(d.open)fillImg()},true);
+// Sayfa yeni sürüme yenilenirse yarım kalan rapor kaybolmasın
+const boot=d=>{if(d&&d.S&&typeof d.S==='object'){for(const k of Object.keys(d.S))if(P[k]&&d.S[k]&&typeof d.S[k]==='object')S[k]=d.S[k];if(P[d.cur])cur=d.cur}render()};
+const HOT=null;if(HOT&&HOT.snapshot)HOT.snapshot(()=>({S,cur}));if(HOT&&HOT.ready)HOT.ready(boot);else boot(HOT&&HOT.data||{});
+}
+}
+</script>
+<div id="acctDlg" class="dlg" hidden></div>
+<script>window.ERA_FB={apiKey:"AIzaSyCMHX4eXKRdo4OzEy23uZlDOQBEyQ3Vl0o",authDomain:"era-endoskopi.firebaseapp.com",projectId:"era-endoskopi",storageBucket:"era-endoskopi.firebasestorage.app",messagingSenderId:"827262803153",appId:"1:827262803153:web:c584818429c98d3d9839f0"};</script>
+<script>
+/* ERA hesap: giriş, şablon eşitleme, vaka sayacı, yönetici görünümü.
+   Firebase çağrıları window.eraAccount(api) ile verilen api üzerinden yapılır; bu dosya Firebase'i bilmez. */
+(function(){
+const H=window.ERAH;if(!H)return;
+const box=document.getElementById('acct'),dlg=document.getElementById('acctDlg');if(!box||!dlg)return;
+let A=null,U=null,PR=null,ADM=false,mode='in',msg='',busy=false,adm=null;
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ERR={'auth/invalid-credential':'E-posta ya da şifre hatalı.','auth/wrong-password':'E-posta ya da şifre hatalı.','auth/user-not-found':'Bu e-postayla hesap yok.','auth/email-already-in-use':'Bu e-postayla zaten bir hesap var; giriş yapın.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/invalid-email':'E-posta adresi geçersiz.','auth/network-request-failed':'Sunucuya ulaşılamadı; internet bağlantısını kontrol edin.','auth/too-many-requests':'Çok fazla deneme oldu; biraz sonra tekrar deneyin.','permission-denied':'Sunucu bu işleme izin vermedi.'};
+const em=e=>ERR[e&&e.code]||('Bir sorun oldu'+(e&&e.code?' ('+e.code+')':'')+'.');
+H.next=()=>U&&PR?PR.kisa+'-'+((PR.toplam||0)+1):null;
+H.rec=(r,p)=>{if(!U||!PR)return;PR.toplam=(PR.toplam||0)+1;PR.sayac=PR.sayac||{};PR.sayac[p]=(PR.sayac[p]||0)+1;
+ A.addCase(U.uid,{no:r.no,p,islem:H.title(p)}).catch(e=>{msg='Vaka sunucuya yazılamadı: '+em(e);bar()});bar()};
+let tT=null;H.tpl=t=>{if(!U)return;clearTimeout(tT);tT=setTimeout(()=>A.setTpl(U.uid,t).catch(e=>{msg='Şablonlar sunucuya yazılamadı: '+em(e);bar()}),600)};
+function bar(){box.innerHTML=!A?'':U?`<span class="who">${E(PR?PR.ad+' ('+PR.kisa+')':U.email)}</span>${ADM?'<button type="button" class="btn sm" data-a="adm">Yönetici</button>':''}<button type="button" class="btn sm" data-a="out">Çıkış</button>${msg?`<span class="am">${E(msg)}</span>`:''}`:`<button type="button" class="btn sm" data-a="open">Giriş yap</button>`}
+function form(){const up=mode==='up',rs=mode==='reset';
+ dlg.innerHTML=`<div class="ad" role="dialog" aria-modal="true" aria-labelledby="adT"><h2 id="adT">${up?'Hesap oluştur':rs?'Şifre yenileme':'Giriş yap'}</h2>
+ <label>E-posta<input id="aE" type="email" autocomplete="username" required></label>
+ ${rs?'':`<label>Şifre<input id="aP" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="6" required></label>`}
+ ${up?`<label>Ad soyad<input id="aN" type="text" maxlength="60" required></label><label>Kısaltma (rapor numarasında görünür)<input id="aK" type="text" maxlength="6" placeholder="örn. OT" required></label><p class="hint">Hesabında yalnız adın, kısaltman, e-postan, şablonların ve vaka sayıların tutulur. Tanı ve rapor metni sunucuya gitmez.</p>`:''}
+ ${msg?`<p class="am" role="alert">${E(msg)}</p>`:''}
+ <div class="kr"><button type="button" class="btn pri" data-a="${up?'signup':rs?'sendreset':'signin'}"${busy?' disabled':''}>${up?'Hesap oluştur':rs?'Yenileme bağlantısı gönder':'Giriş yap'}</button><button type="button" class="btn" data-a="close">Vazgeç</button></div>
+ <p class="hint">${up||rs?'<a href="#" data-a="in">Girişe dön</a>':'<a href="#" data-a="up">Hesap oluştur</a> · <a href="#" data-a="reset">Şifremi unuttum</a>'}</p></div>`;
+ dlg.hidden=false;const f=dlg.querySelector('#aE');if(f)f.focus()}
+function admin(){if(!adm){dlg.innerHTML='<div class="ad wide"><h2>Yönetici</h2><p>Yükleniyor…</p></div>';dlg.hidden=false;return}
+ const ks=H.procs(),rows=adm.slice().sort((a,b)=>(b.toplam||0)-(a.toplam||0));
+ const tot=k=>rows.reduce((m,r)=>m+((r.sayac||{})[k]||0),0);
+ dlg.innerHTML=`<div class="ad wide" role="dialog" aria-modal="true"><h2>Yönetici: kullanıcılar ve vaka sayıları</h2>
+ <div class="tw"><table><thead><tr><th>Ad</th><th>Kısaltma</th><th>E-posta</th><th>Toplam</th>${ks.map(k=>`<th>${E(H.name(k))}</th>`).join('')}</tr></thead><tbody>
+ ${rows.map(r=>`<tr><td>${E(r.ad)}</td><td>${E(r.kisa)}</td><td>${E(r.email)}</td><td><b>${r.toplam||0}</b></td>${ks.map(k=>`<td>${(r.sayac||{})[k]||0}</td>`).join('')}</tr>`).join('')}
+ <tr class="tt"><td colspan="3">Toplam (${rows.length} kullanıcı)</td><td><b>${rows.reduce((m,r)=>m+(r.toplam||0),0)}</b></td>${ks.map(k=>`<td>${tot(k)}</td>`).join('')}</tr></tbody></table></div>
+ <div class="kr"><button type="button" class="btn sm" data-a="admcp">Tabloyu kopyala (Excel)</button><button type="button" class="btn sm" data-a="admre">Yenile</button><button type="button" class="btn" data-a="close">Kapat</button></div></div>`;dlg.hidden=false}
+const v=id=>{const e=dlg.querySelector('#'+id);return e?e.value.trim():''};
+async function act(a){
+ if(a==='open'){mode='in';msg='';form();return}
+ if(a==='close'){dlg.hidden=true;msg='';return}
+ if(a==='in'||a==='up'||a==='reset'){mode=a;msg='';form();return}
+ if(a==='out'){await A.signOut();return}
+ if(a==='signin'||a==='signup'||a==='sendreset'){const e=v('aE'),p=v('aP'),nm=v('aN'),kk=v('aK');
+  if(!e||(a!=='sendreset'&&!p)){msg='E-posta ve şifreyi yazın.';form();return}
+  if(a==='signup'&&(!nm||!kk)){msg='Ad soyad ve kısaltmayı yazın.';form();return}
+  busy=true;msg='';form();
+  try{if(a==='signin')await A.signIn(e,p);else if(a==='signup')await A.signUp(e,p,nm,kk.toUpperCase());else{await A.reset(e);msg='Şifre yenileme bağlantısı e-postana gönderildi.';busy=false;mode='in';form();return}
+   busy=false;msg='';dlg.hidden=true}catch(err){busy=false;msg=em(err);form()}return}
+ if(a==='adm'||a==='admre'){adm=null;admin();try{adm=await A.listUsers()}catch(e){adm=[];msg=em(e)}admin();return}
+ if(a==='admcp'){const ks=H.procs(),t=[['Ad','Kısaltma','E-posta','Toplam',...ks.map(H.name)],...adm.map(r=>[r.ad,r.kisa,r.email,r.toplam||0,...ks.map(k=>(r.sayac||{})[k]||0)])].map(x=>x.join('\t')).join('\n');
+  H.copyText(t,dlg.querySelector('[data-a=admcp]'));return}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||!(box.contains(t)||dlg.contains(t)))return;e.preventDefault();act(t.dataset.a)});
+dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){dlg.hidden=true;msg=''}if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=dlg.querySelector('.btn.pri');if(b)b.click()}});
+window.eraAccount=function(api){A=api;bar();
+ api.onUser(async u=>{U=u;PR=null;ADM=false;msg='';
+  if(u){try{PR=await A.getProfile(u.uid);if(!PR){PR={ad:u.email,kisa:(u.email||'X')[0].toUpperCase(),toplam:0,sayac:{}}}
+    const st=await A.getTpl(u.uid)||{},lc=H.getTPL(),m=JSON.parse(JSON.stringify(st));
+    for(const p of Object.keys(lc))for(const n of Object.keys(lc[p]||{}))if(!(m[p]&&n in m[p]))(m[p]=m[p]||{})[n]=lc[p][n];
+    H.setTPL(m);if(JSON.stringify(m)!==JSON.stringify(st))A.setTpl(u.uid,m).catch(()=>{});
+    ADM=await A.isAdmin(u.uid).catch(()=>false)}catch(e){msg=em(e)}
+   H.setUser(PR?PR.kisa:'',true)}else H.setUser(null,false);
+  bar()})};
+bar();
+})();
+
+</script>
+<script type="module">
+// Firebase bağlantısı: yalnız giriş, şablonlar ve vaka sayıları. Rapor metni ve tanı gönderilmez.
+const C=window.ERA_FB;
+if(C&&C.apiKey&&window.eraAccount){
+ try{
+  const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [ap,au,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=ap.initializeApp(C),auth=au.getAuth(app),db=fs.getFirestore(app);
+  const {doc,getDoc,setDoc,getDocs,collection,serverTimestamp,increment}=fs;
+  let pend=null;
+  window.eraAccount({
+   onUser:cb=>au.onAuthStateChanged(auth,cb),
+   signIn:(e,p)=>au.signInWithEmailAndPassword(auth,e,p),
+   signUp:async(e,p,ad,kisa)=>{pend={ad,kisa,email:e,toplam:0,sayac:{}};const c=await au.createUserWithEmailAndPassword(auth,e,p);
+    await setDoc(doc(db,'users',c.user.uid),{ad,kisa,email:e,olusturma:serverTimestamp(),toplam:0,sayac:{}},{merge:true})},
+   reset:e=>au.sendPasswordResetEmail(auth,e),
+   signOut:()=>au.signOut(auth),
+   getProfile:async uid=>{const s=await getDoc(doc(db,'users',uid));return s.exists()?s.data():pend},
+   getTpl:async uid=>{const s=await getDoc(doc(db,'users',uid,'veri','sablonlar'));return s.exists()?JSON.parse(s.data().json||'{}'):null},
+   setTpl:(uid,t)=>setDoc(doc(db,'users',uid,'veri','sablonlar'),{json:JSON.stringify(t),guncel:serverTimestamp()}),
+   addCase:async(uid,c)=>{await setDoc(doc(db,'users',uid,'vakalar',c.no),{...c,tarih:serverTimestamp()});
+    await setDoc(doc(db,'users',uid),{toplam:increment(1),sayac:{[c.p]:increment(1)},son:serverTimestamp()},{merge:true})},
+   isAdmin:async uid=>(await getDoc(doc(db,'admins',uid))).exists(),
+   listUsers:async()=>(await getDocs(collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}))
+  });
+ }catch(e){const b=document.getElementById('acct');if(b)b.innerHTML='<span class="am">Sunucuya bağlanılamadı; sayfa girişsiz çalışıyor.</span>'}
+}
+</script>
+</body>
+</html>
