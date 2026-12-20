@@ -1155,7 +1155,7 @@ function admin(){full(false);if(!adm){dlg.innerHTML='<div class="ad wide"><h2>Y�
  <div class="tw"><table><thead><tr><th>Ad</th><th>Kısaltma</th><th>E-posta</th><th>Toplam</th>${ks.map(k=>`<th>${E(H.name(k))}</th>`).join('')}</tr></thead><tbody>
  ${rows.map(r=>`<tr><td>${E(r.ad)}</td><td>${E(r.kisa)}</td><td>${E(r.email)}</td><td><b>${r.toplam||0}</b></td>${ks.map(k=>`<td>${(r.sayac||{})[k]||0}</td>`).join('')}</tr>`).join('')}
  <tr class="tt"><td colspan="3">Toplam (${rows.length} kullanıcı)</td><td><b>${rows.reduce((m,r)=>m+(r.toplam||0),0)}</b></td>${ks.map(k=>`<td>${tot(k)}</td>`).join('')}</tr></tbody></table></div>
- <div class="kr"><button type="button" class="btn sm" data-a="admcp">Tabloyu kopyala (Excel)</button><button type="button" class="btn sm" data-a="admre">Yenile</button><button type="button" class="btn" data-a="close">Kapat</button></div></div>`;dlg.hidden=false}
+ <div class="kr"><button type="button" class="btn sm" data-a="admcp">Sayıları kopyala (Excel)</button><button type="button" class="btn sm" data-a="admvk">Tüm vaka listesini kopyala (Excel)</button><button type="button" class="btn sm" data-a="admre">Yenile</button><button type="button" class="btn" data-a="close">Kapat</button></div></div>`;dlg.hidden=false}
 const v=id=>{const e=dlg.querySelector('#'+id);return e?e.value.trim():''};
 async function act(a){
  if(a==='open'){mode='in';msg='';form();return}
@@ -1170,7 +1170,10 @@ async function act(a){
    busy=false;msg='';full(false);dlg.hidden=true}catch(err){busy=false;msg=em(err);form()}return}
  if(a==='adm'||a==='admre'){adm=null;admin();try{adm=await A.listUsers()}catch(e){adm=[];msg=em(e)}admin();return}
  if(a==='admcp'){const ks=H.procs(),t=[['Ad','Kısaltma','E-posta','Toplam',...ks.map(H.name)],...adm.map(r=>[r.ad,r.kisa,r.email,r.toplam||0,...ks.map(k=>(r.sayac||{})[k]||0)])].map(x=>x.join('\t')).join('\n');
-  H.copyText(t,dlg.querySelector('[data-a=admcp]'));return}}
+  H.copyText(t,dlg.querySelector('[data-a=admcp]'));return}
+ if(a==='admvk'){const b=dlg.querySelector('[data-a=admvk]');b.textContent='Toplanıyor…';const L=[['Ad','Kısaltma','Kayıt no','İşlem','Tarih']];
+  try{for(const u of adm){const cs=await A.listCases(u.id);cs.sort((x,y)=>(x.tarih||0)-(y.tarih||0));for(const c of cs)L.push([u.ad||'',u.kisa||'',c.no||'',c.islem||c.p||'',c.tarih?c.tarih.toLocaleString('tr-TR'):''])}
+   H.copyText(L.map(x=>x.map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n'),b)}catch(e){b.textContent='Alınamadı: '+em(e)}return}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||!(box.contains(t)||dlg.contains(t)))return;e.preventDefault();act(t.dataset.a)});
 dlg.addEventListener('keydown',e=>{if(e.key==='Escape'&&!must()){full(false);dlg.hidden=true;msg=''}if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=dlg.querySelector('.btn.pri');if(b)b.click()}});
 window.eraAccount=function(api){A=api;bar();
@@ -1212,7 +1215,8 @@ if(C&&C.apiKey&&window.eraAccount){
    addCase:async(uid,c)=>{await setDoc(doc(db,'users',uid,'vakalar',c.no),{...c,tarih:serverTimestamp()});
     await setDoc(doc(db,'users',uid),{toplam:increment(1),sayac:{[c.p]:increment(1)},son:serverTimestamp()},{merge:true})},
    isAdmin:async uid=>(await getDoc(doc(db,'admins',uid))).exists(),
-   listUsers:async()=>(await getDocs(collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}))
+   listUsers:async()=>(await getDocs(collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()})),
+   listCases:async uid=>(await getDocs(collection(db,'users',uid,'vakalar'))).docs.map(d=>{const x=d.data();return {...x,tarih:x.tarih&&x.tarih.toDate?x.tarih.toDate():null}})
   });
  }catch(e){if(window.eraAccountFail)window.eraAccountFail()}
 }
