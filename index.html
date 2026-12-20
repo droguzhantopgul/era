@@ -74,7 +74,7 @@ body{font-size:14.5px}.chip,nav.tabs button,.btn{font-size:13px}.lb,.hint{font-s
 .fl{position:relative}.fl>.ref>summary{position:absolute;top:-7px;right:0;min-height:26px;padding:3px 10px}.fl:has(>.ref)>.lb{padding-right:90px;min-height:20px}.fl>.ref:not([open]){margin:0}.fl>.chip.tg~.ref>summary{top:2px}input{font-size:14.5px}.tools #cpAll{font-size:16px}
 .kyt{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 12px;font-size:14px}.kyt .kr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kyt input{width:auto;flex:1 1 110px;min-height:36px;font-size:15px}.kyt .cf{margin-top:8px;padding:8px 10px;border:2px solid var(--acc);border-radius:8px}.kyt b.no,.kyt span.no{color:var(--accInk)}.kyt details{margin-top:6px}.kyt summary{cursor:pointer;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#eef2f8;font-size:14px}.acct .btn{color:inherit;background:transparent;border-color:#8796b3}.acct .am{color:#ffd0d6}.dlg{position:fixed;inset:0;background:rgba(10,15,25,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;z-index:50;overflow:auto}.dlg[hidden]{display:none}.ad{background:var(--bg);color:var(--ink);border-radius:10px;padding:18px;width:min(420px,100%);box-shadow:0 10px 40px rgba(0,0,0,.3)}.ad.wide{width:min(1100px,100%)}.ad h2{margin:0 0 12px;font-size:18px}.ad label{display:block;margin:0 0 10px;font-size:14px}.ad input{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit}.ad .am{color:#c00000}.ad a{color:var(--accInk)}.tw{overflow:auto;margin:0 0 12px}.tw table{border-collapse:collapse;font-size:13px;width:100%}.tw th,.tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}.tw .tt td{background:var(--panel)}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#eef2f8;font-size:14px}.acct .btn{color:inherit;background:transparent;border-color:#8796b3}.acct .am{color:#ffd0d6}.dlg{position:fixed;inset:0;background:rgba(10,15,25,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;z-index:50;overflow:auto}.dlg[hidden]{display:none}.ad{background:var(--bg);color:var(--ink);border-radius:10px;padding:18px;width:min(420px,100%);box-shadow:0 10px 40px rgba(0,0,0,.3)}.ad.wide{width:min(1100px,100%)}.ad h2{margin:0 0 12px;font-size:18px}.ad label{display:block;margin:0 0 10px;font-size:14px}.ad input{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit}.ad .am{color:#c00000}.ad a{color:var(--accInk)}.dlg.full{background:var(--head);flex-direction:column;align-items:center;justify-content:center;padding:24px 12px}.dlg.full .ad{border-top:4px solid var(--acc)}.brand{color:#eef2f8;font-size:40px;font-weight:700;margin:0 0 18px;text-align:center;line-height:1.1}.brand span{display:block;font-size:16px;font-weight:500;color:#c3cde0;margin-top:4px}html.gated body{overflow:hidden}.tw{overflow:auto;margin:0 0 12px}.tw table{border-collapse:collapse;font-size:13px;width:100%}.tw th,.tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}.tw .tt td{background:var(--panel)}
 </style>
 </head>
 <body>
@@ -1127,7 +1127,10 @@ const HOT=null;if(HOT&&HOT.snapshot)HOT.snapshot(()=>({S,cur}));if(HOT&&HOT.read
 (function(){
 const H=window.ERAH;if(!H)return;
 const box=document.getElementById('acct'),dlg=document.getElementById('acctDlg');if(!box||!dlg)return;
-let A=null,U=null,PR=null,ADM=false,mode='in',msg='',busy=false,adm=null;
+let A=null,U=null,PR=null,ADM=false,mode='in',msg='',busy=false,adm=null,failed=false;
+const GATE=!!(window.ERA_FB&&window.ERA_FB.apiKey);const must=()=>GATE&&!U&&!failed;
+const full=on=>{dlg.classList.toggle('full',!!on);document.documentElement.classList.toggle('gated',!!on)};
+const BR='<div class="brand">ERA<span>Endoskopi Raporlama Aracı</span></div>';
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ERR={'auth/invalid-credential':'E-posta ya da şifre hatalı.','auth/wrong-password':'E-posta ya da şifre hatalı.','auth/user-not-found':'Bu e-postayla hesap yok.','auth/email-already-in-use':'Bu e-postayla zaten bir hesap var; giriş yapın.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/invalid-email':'E-posta adresi geçersiz.','auth/network-request-failed':'Sunucuya ulaşılamadı; internet bağlantısını kontrol edin.','auth/too-many-requests':'Çok fazla deneme oldu; biraz sonra tekrar deneyin.','permission-denied':'Sunucu bu işleme izin vermedi.'};
 const em=e=>ERR[e&&e.code]||('Bir sorun oldu'+(e&&e.code?' ('+e.code+')':'')+'.');
@@ -1137,15 +1140,15 @@ H.rec=(r,p)=>{if(!U||!PR)return;PR.toplam=(PR.toplam||0)+1;PR.sayac=PR.sayac||{}
 let tT=null;H.tpl=t=>{if(!U)return;clearTimeout(tT);tT=setTimeout(()=>A.setTpl(U.uid,t).catch(e=>{msg='Şablonlar sunucuya yazılamadı: '+em(e);bar()}),600)};
 function bar(){box.innerHTML=!A?'':U?`<span class="who">${E(PR?PR.ad+' ('+PR.kisa+')':U.email)}</span>${ADM?'<button type="button" class="btn sm" data-a="adm">Yönetici</button>':''}<button type="button" class="btn sm" data-a="out">Çıkış</button>${msg?`<span class="am">${E(msg)}</span>`:''}`:`<button type="button" class="btn sm" data-a="open">Giriş yap</button>`}
 function form(){const up=mode==='up',rs=mode==='reset';
- dlg.innerHTML=`<div class="ad" role="dialog" aria-modal="true" aria-labelledby="adT"><h2 id="adT">${up?'Hesap oluştur':rs?'Şifre yenileme':'Giriş yap'}</h2>
+ dlg.innerHTML=`<div class="ad" role="dialog" aria-modal="true" aria-labelledby="adT">${must()?'<p class="hint" style="margin:0 0 8px">ERA\'yı kullanmak için giriş yap. Hesabın yoksa aşağıdan oluştur.</p>':''}<h2 id="adT">${up?'Hesap oluştur':rs?'Şifre yenileme':'Giriş yap'}</h2>
  <label>E-posta<input id="aE" type="email" autocomplete="username" required></label>
  ${rs?'':`<label>Şifre<input id="aP" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="6" required></label>`}
  ${up?`<label>Ad soyad<input id="aN" type="text" maxlength="60" required></label><label>Kısaltma (rapor numarasında görünür)<input id="aK" type="text" maxlength="6" placeholder="örn. OT" required></label><p class="hint">Hesabında yalnız adın, kısaltman, e-postan, şablonların ve vaka sayıların tutulur. Tanı ve rapor metni sunucuya gitmez.</p>`:''}
  ${msg?`<p class="am" role="alert">${E(msg)}</p>`:''}
- <div class="kr"><button type="button" class="btn pri" data-a="${up?'signup':rs?'sendreset':'signin'}"${busy?' disabled':''}>${up?'Hesap oluştur':rs?'Yenileme bağlantısı gönder':'Giriş yap'}</button><button type="button" class="btn" data-a="close">Vazgeç</button></div>
+ <div class="kr"><button type="button" class="btn pri" data-a="${up?'signup':rs?'sendreset':'signin'}"${busy?' disabled':''}>${up?'Hesap oluştur':rs?'Yenileme bağlantısı gönder':'Giriş yap'}</button>${must()?'':'<button type="button" class="btn" data-a="close">Vazgeç</button>'}</div>
  <p class="hint">${up||rs?'<a href="#" data-a="in">Girişe dön</a>':'<a href="#" data-a="up">Hesap oluştur</a> · <a href="#" data-a="reset">Şifremi unuttum</a>'}</p></div>`;
- dlg.hidden=false;const f=dlg.querySelector('#aE');if(f)f.focus()}
-function admin(){if(!adm){dlg.innerHTML='<div class="ad wide"><h2>Yönetici</h2><p>Yükleniyor…</p></div>';dlg.hidden=false;return}
+ full(must());if(must())dlg.innerHTML=BR+dlg.innerHTML;dlg.hidden=false;const f=dlg.querySelector('#aE');if(f)f.focus()}
+function admin(){full(false);if(!adm){dlg.innerHTML='<div class="ad wide"><h2>Yönetici</h2><p>Yükleniyor…</p></div>';dlg.hidden=false;return}
  const ks=H.procs(),rows=adm.slice().sort((a,b)=>(b.toplam||0)-(a.toplam||0));
  const tot=k=>rows.reduce((m,r)=>m+((r.sayac||{})[k]||0),0);
  dlg.innerHTML=`<div class="ad wide" role="dialog" aria-modal="true"><h2>Yönetici: kullanıcılar ve vaka sayıları</h2>
@@ -1156,7 +1159,7 @@ function admin(){if(!adm){dlg.innerHTML='<div class="ad wide"><h2>Yönetici</h2>
 const v=id=>{const e=dlg.querySelector('#'+id);return e?e.value.trim():''};
 async function act(a){
  if(a==='open'){mode='in';msg='';form();return}
- if(a==='close'){dlg.hidden=true;msg='';return}
+ if(a==='close'){if(must())return;full(false);dlg.hidden=true;msg='';return}
  if(a==='in'||a==='up'||a==='reset'){mode=a;msg='';form();return}
  if(a==='out'){await A.signOut();return}
  if(a==='signin'||a==='signup'||a==='sendreset'){const e=v('aE'),p=v('aP'),nm=v('aN'),kk=v('aK');
@@ -1164,12 +1167,12 @@ async function act(a){
   if(a==='signup'&&(!nm||!kk)){msg='Ad soyad ve kısaltmayı yazın.';form();return}
   busy=true;msg='';form();
   try{if(a==='signin')await A.signIn(e,p);else if(a==='signup')await A.signUp(e,p,nm,kk.toUpperCase());else{await A.reset(e);msg='Şifre yenileme bağlantısı e-postana gönderildi.';busy=false;mode='in';form();return}
-   busy=false;msg='';dlg.hidden=true}catch(err){busy=false;msg=em(err);form()}return}
+   busy=false;msg='';full(false);dlg.hidden=true}catch(err){busy=false;msg=em(err);form()}return}
  if(a==='adm'||a==='admre'){adm=null;admin();try{adm=await A.listUsers()}catch(e){adm=[];msg=em(e)}admin();return}
  if(a==='admcp'){const ks=H.procs(),t=[['Ad','Kısaltma','E-posta','Toplam',...ks.map(H.name)],...adm.map(r=>[r.ad,r.kisa,r.email,r.toplam||0,...ks.map(k=>(r.sayac||{})[k]||0)])].map(x=>x.join('\t')).join('\n');
   H.copyText(t,dlg.querySelector('[data-a=admcp]'));return}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||!(box.contains(t)||dlg.contains(t)))return;e.preventDefault();act(t.dataset.a)});
-dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){dlg.hidden=true;msg=''}if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=dlg.querySelector('.btn.pri');if(b)b.click()}});
+dlg.addEventListener('keydown',e=>{if(e.key==='Escape'&&!must()){full(false);dlg.hidden=true;msg=''}if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=dlg.querySelector('.btn.pri');if(b)b.click()}});
 window.eraAccount=function(api){A=api;bar();
  api.onUser(async u=>{U=u;PR=null;ADM=false;msg='';
   if(u){try{PR=await A.getProfile(u.uid);if(!PR){PR={ad:u.email,kisa:(u.email||'X')[0].toUpperCase(),toplam:0,sayac:{}}}
@@ -1177,9 +1180,12 @@ window.eraAccount=function(api){A=api;bar();
     for(const p of Object.keys(lc))for(const n of Object.keys(lc[p]||{}))if(!(m[p]&&n in m[p]))(m[p]=m[p]||{})[n]=lc[p][n];
     H.setTPL(m);if(JSON.stringify(m)!==JSON.stringify(st))A.setTpl(u.uid,m).catch(()=>{});
     ADM=await A.isAdmin(u.uid).catch(()=>false)}catch(e){msg=em(e)}
-   H.setUser(PR?PR.kisa:'',true)}else H.setUser(null,false);
+   H.setUser(PR?PR.kisa:'',true);if(!adm||dlg.querySelector('#aE')){full(false);dlg.hidden=true}}else{H.setUser(null,false);if(GATE){mode='in';form()}}
   bar()})};
+window.eraAccountFail=function(){failed=true;full(true);dlg.innerHTML=BR+'<div class="ad" role="dialog" aria-modal="true"><h2>Sunucuya bağlanılamadı</h2><p>İnternet bağlantısı yok ya da bu ağ Firebase sunucusuna izin vermiyor. Sayfayı girişsiz kullanabilirsin; vaka sayın bu raporlar için kaydedilmez.</p><div class="kr"><button type="button" class="btn pri" data-a="close">Girişsiz devam et</button></div></div>';dlg.hidden=false};
 bar();
+if(GATE){full(true);dlg.innerHTML=BR+'<div class="ad"><p>Bağlanıyor…</p></div>';dlg.hidden=false}
+if(GATE)setTimeout(()=>{if(!A)window.eraAccountFail()},15000);
 })();
 
 </script>
@@ -1208,7 +1214,7 @@ if(C&&C.apiKey&&window.eraAccount){
    isAdmin:async uid=>(await getDoc(doc(db,'admins',uid))).exists(),
    listUsers:async()=>(await getDocs(collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}))
   });
- }catch(e){const b=document.getElementById('acct');if(b)b.innerHTML='<span class="am">Sunucuya bağlanılamadı; sayfa girişsiz çalışıyor.</span>'}
+ }catch(e){if(window.eraAccountFail)window.eraAccountFail()}
 }
 </script>
 </body>
