@@ -74,6 +74,8 @@ body{font-size:14.5px}.chip,nav.tabs button,.btn{font-size:13px}.lb,.hint{font-s
 .fl{position:relative}.fl>.ref>summary{position:absolute;top:-7px;right:0;min-height:26px;padding:3px 10px}.fl:has(>.ref)>.lb{padding-right:90px;min-height:20px}.fl>.ref:not([open]){margin:0}.fl>.chip.tg~.ref>summary{top:2px}input{font-size:14.5px}.tools #cpAll{font-size:16px}
 .kyt{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 12px;font-size:14px}.kyt .kr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kyt input{width:auto;flex:1 1 110px;min-height:36px;font-size:15px}.kyt .cf{margin-top:8px;padding:8px 10px;border:2px solid var(--acc);border-radius:8px}.kyt b.no,.kyt span.no{color:var(--accInk)}.kyt details{margin-top:6px}.kyt summary{cursor:pointer;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.stc{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 14px;margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font:inherit;color:inherit;cursor:pointer;text-align:left}.stc span{font-size:13px;color:var(--mute)}.stc.ok{border-left:4px solid #2a8a40}.stc.ok span{color:#22753a}.stc.ms span{color:#c00000}.sbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 8px;margin:0 0 10px}.sprog{height:4px;background:var(--line);border-radius:2px;margin:0 0 8px}.sprog span{display:block;height:100%;background:var(--acc);border-radius:2px}.spills{display:flex;gap:6px;flex-wrap:wrap}.spl{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--chip);color:inherit;border-radius:999px;padding:3px 10px 3px 4px;font:inherit;font-size:12px;cursor:pointer}.spl:disabled{opacity:.45;cursor:default}.spl:before{content:none}.spl{counter-increment:none}.spl.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.spl.ok{border-color:#2a8a40}.spl.ms{border-color:#c00000}.spl span{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spl:not(.on) span{display:none}.spl{min-width:26px;justify-content:center}.spl.on{padding-left:10px}.sterr{color:#c00000;font-size:13px;margin:6px 0}.btn.dis{opacity:.55}
+.stb{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px 2px;margin:0 0 10px}.stn{margin:0 0 6px;font-weight:600;color:var(--accInk);font-size:14px}.stf{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}.stf .hint{margin:0}
 .hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#eef2f8;font-size:14px}.acct .btn{color:inherit;background:transparent;border-color:#8796b3}.acct .am{color:#ffd0d6}.dlg{position:fixed;inset:0;background:rgba(10,15,25,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;z-index:50;overflow:auto}.dlg[hidden]{display:none}.ad{background:var(--bg);color:var(--ink);border-radius:10px;padding:18px;width:min(420px,100%);box-shadow:0 10px 40px rgba(0,0,0,.3)}.ad.wide{width:min(1100px,100%)}.ad h2{margin:0 0 12px;font-size:18px}.ad label{display:block;margin:0 0 10px;font-size:14px}.ad input{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit}.ad .am{color:#c00000}.ad a{color:var(--accInk)}.dlg.full{background:var(--head);flex-direction:column;align-items:center;justify-content:center;padding:24px 12px}.dlg.full .ad{border-top:4px solid var(--acc)}.brand{color:#eef2f8;font-size:40px;font-weight:700;margin:0 0 18px;text-align:center;line-height:1.1}.brand span{display:block;font-size:16px;font-weight:500;color:#c3cde0;margin-top:4px}html.gated body{overflow:hidden}.tw{overflow:auto;margin:0 0 12px}.tw table{border-collapse:collapse;font-size:13px;width:100%}.tw th,.tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}.tw .tt td{background:var(--panel)}
 </style>
 </head>
@@ -818,7 +820,8 @@ const hx=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function toHtml(secs,title){let h=title?'<p style="text-align:center;margin:0 0 6pt 0;color:#000000"><b><u>'+hx(title)+'</u></b></p>':'';
  for(const [k,t,f] of secs){const b=hx(t).replace(/\n/g,'<br>'),tb=f==='tani'?'<b style="color:#000000">'+b+'</b>':b;
   h+='<p style="margin:0;color:#000000"><b style="color:#c00000">'+hx(k)+':</b>'+(t?(t.includes('\n')?'<br>':' ')+tb:'')+'</p>'}
- return '<div style="color:#000000">'+h+'</div>'}
+ // Word ve HBYS için tam HTML belgesi: karakter seti belirtilmezse Türkçe harfler ve yapıştırma bozulabiliyor
+ return '<html><head><meta charset="utf-8"></head><body><!--StartFragment--><div style="color:#000000;font-family:Calibri,Arial,sans-serif;font-size:11pt">'+h+'</div><!--EndFragment--></body></html>'}
 const PRE={
 ogd:[['Normal ÖGD',{oneri:['Poliklinik kontrolü']}],
 ['Antral gastrit',{antrum:['Hiperemik','Ödemli'],gSid:'Hafif',mBx:'Sadece antrumdan',oneri:['Patoloji sonucu ile poliklinik kontrolü','H. pylori sonucuna göre eradikasyon tedavisi']}],
@@ -1029,18 +1032,45 @@ function render(){const s=st();
  [...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.p===cur));document.documentElement.dataset.p=cur;
  const pr=PRE[cur]||[];
  const ut=Object.keys(TPL[cur]||{});
- form.innerHTML=`<section class="grp pre"><h2>Hazır şablon</h2><p class="hint">Tek dokunuşla doldurur, sonra istediğini değiştir.</p><div class="chips">${pr.map((x,i)=>`<button type="button" class="chip ps" data-pre="${i}">${esc(x[0])}</button>`).join('')}${ut.map(n=>`<button type="button" class="chip ps us" data-upre="${esc(n)}">★ ${esc(n)}</button>`).join('')}</div>
+ form.innerHTML=stepBar(s)+(stepNow(s)===0?`<section class="grp pre"><h2>Hazır şablon</h2><p class="hint">Tek dokunuşla doldurur. Sonra bölümleri sırayla kontrol edip onayla, yalnız farklı olanı değiştir.</p><div class="chips">${pr.map((x,i)=>`<button type="button" class="chip ps" data-pre="${i}">${esc(x[0])}</button>`).join('')}${ut.map(n=>`<button type="button" class="chip ps us" data-upre="${esc(n)}">★ ${esc(n)}</button>`).join('')}</div>
 <details class="tp"${tpOpen?' open':''}><summary>Şablonlarım (${ut.length})</summary>
 <div class="tpr"><input id="tpName" type="text" placeholder="Şablon adı" aria-label="Şablon adı" maxlength="60"><button type="button" class="btn sm" data-tsave="1">Şu anki seçimleri kaydet</button></div>
 ${ut.length?`<ul class="tpl">${ut.map(n=>`<li><span>${esc(n)}</span><button type="button" class="btn sm" data-tren="${esc(n)}">Ad değiştir</button><button type="button" class="btn sm" data-tdel="${esc(n)}">Sil</button></li>`).join('')}</ul>`:''}
 <div class="tpr"><button type="button" class="btn sm" data-texp="1">Dışa aktar (dosya)</button><label class="btn sm">İçe aktar<input type="file" accept=".json,application/json" data-timp="1" hidden></label></div>
-<p class="hint">${tpMsg?esc(tpMsg)+' ':''}Kayıtlı şablonlar yalnız bu bilgisayardaki bu tarayıcıda durur; başka bilgisayar için dışa aktarıp orada içe aktarın. Şablona hasta bilgisi yazmayın.</p></details></section>`+P[cur].groups.map((g,gi)=>{
+<p class="hint">${tpMsg?esc(tpMsg)+' ':''}Kayıtlı şablonlar yalnız bu bilgisayardaki bu tarayıcıda durur; başka bilgisayar için dışa aktarıp orada içe aktarın. Şablona hasta bilgisi yazmayın.</p></details></section>`:'')+stepsHtml(s);
+ fillImg();out();if(stScroll){stScroll=false;const b=form.querySelector('.sbar')||form;b.scrollIntoView({block:'start',behavior:'smooth'})}}
+function grpHtml(g,gi,s){
   if(g.rep){const items=s.reps[g.rep];
    return `<section class="grp"><h2>${esc(g.g)}</h2>${items.map((it,i)=>`<div class="rep"><h3>${esc(g.item)} ${i+1}<button type="button" class="btn sm" data-del="${g.rep}.${i}">Sil</button></h3>${g.f.map(f=>fld(f,it[f.id],`${g.rep}.${i}.${f.id}`,!f.w||f.w(it,s))).join('')}</div>`).join('')}<button type="button" class="btn" data-add="${gi}">+ ${esc(g.item)} ekle</button><div style="height:10px"></div></section>`}
-  return `<section class="grp"><h2>${esc(g.g)}</h2>${g.f.map(f=>fld(f,s[f.id],f.id,!f.w||f.w(s))).join('')}</section>`}).join('');
- fillImg();out()}
+  return `<section class="grp"><h2>${esc(g.g)}</h2>${g.f.map(f=>fld(f,s[f.id],f.id,!f.w||f.w(s))).join('')}</section>`}
+// Bölümlü akış: endikasyon → kalite → bulgular → işlem/biyopsi → sonuç. Her bölüm onaylanır; eksik alan uyarılır ama geçilebilir, onaysız bölüm ya da eksik alan varken rapor kopyalanmaz.
+const STC={},OPEN={};let stScroll=false,stMsg='';
+// Her grup ayrı bir bölüm; ekranda yalnız o bölüm görünür. Bölüm doldurulup onaylanınca sonraki gelir.
+function STEPS(p){if(STC[p])return STC[p];const G=P[p].groups,L=G.length-1;
+ return STC[p]=G.map((g,i)=>({g:[i],k:i===0?0:i===L?4:/kalite|hazırlı|Ulaşılan|Profilaksi|öncesi/i.test(g.g)?1:/Biyopsi|Girişim|Yapılan|Tüp|Teknik/.test(g.g)?3:2,n:g.g,rep:!!g.rep}))}
+function stepOf(p,key){const G=P[p].groups,a=String(key).split('.')[0],gi=G.findIndex(g=>g.rep?g.rep===a:g.f.some(f=>f.id===a));return STEPS(p).findIndex(t=>t.g.includes(gi))}
+function stMiss(){const c={},n={};for(const [k,l] of miss(cur,st())){const i=stepOf(cur,k);c[i]=(c[i]||0)+1;(n[i]=n[i]||[]).push(l)}return {c,n}}
+function missAll(){const s=st(),M=miss(cur,s),ok=s._ok||[],u=STEPS(cur).map((t,i)=>ok[i]?'':(i+1)+'. '+t.n).filter(Boolean);if(u.length)M.push(['_st','Onaylanmamış bölüm'+(u.length>1?'ler':'')+': '+u.join(', ')]);return M}
+const canGo=(s,i)=>{const ok=s._ok||[];for(let j=0;j<i;j++)if(!ok[j])return false;return true};
+function stepNow(s){const T=STEPS(cur),ok=s._ok||[];let op=OPEN[cur];
+ if(op==null||op>=T.length||!canGo(s,op)){op=T.findIndex((t,i)=>!ok[i]);if(op<0)op=T.length-1;OPEN[cur]=op}return op}
+function stepBar(s){const T=STEPS(cur),ok=s._ok||[],op=stepNow(s),{c}=stMiss(),done=T.filter((t,i)=>ok[i]).length;
+ return `<nav class="sbar" aria-label="Bölümler"><div class="sprog"><span style="width:${Math.round(100*done/T.length)}%"></span></div><div class="spills">${T.map((t,i)=>{const go=canGo(s,i);return `<button type="button" class="spl${i===op?' on':''}${ok[i]?' ok':''}${ok[i]&&c[i]?' ms':''}" data-stp="${i}"${go?'':' disabled'} title="${esc(t.n)}">${ok[i]?'✓':i+1}<span>${esc(t.n)}</span></button>`}).join('')}</div></nav>`}
+function stepsHtml(s){const T=STEPS(cur),op=stepNow(s),t=T[op],{c,n}=stMiss(),last=op===T.length-1,ok=s._ok||[];
+ const allOk=T.every((x,i)=>ok[i]);
+ return `<div class="stb"><p class="stn">Bölüm ${op+1}/${T.length}: ${esc(t.n)}</p>${t.g.map(gi=>grpHtml(P[cur].groups[gi],gi,s)).join('')}
+ ${c[op]?`<p class="sterr">Bu bölümde doldurulması gereken: ${n[op].map(esc).join(', ')}.</p>`:''}${stMsg?`<p class="hint">${esc(stMsg)}</p>`:''}
+ <div class="stf">${op>0?'<button type="button" class="btn" data-sback="1">← Geri</button>':''}${t.k===2&&!t.rep&&['ogd','kolon','sigmo','ercp'].includes(cur)?'<button type="button" class="btn" data-norm="1">Normal, devam</button>':''}<button type="button" class="btn pri${c[op]?' dis':''}" data-stok="${op}">${last?(allOk?'Onaylandı':'Onayla, raporu bitir'):(t.rep?'Devam (yoksa boş bırak)':'Onayla, devam')}</button>${t.k===2&&T.findIndex(x=>x.k===2)===op&&['ogd','kolon','sigmo'].includes(cur)?'<button type="button" class="btn" data-normall="1">Tüm bulgular normal</button>':''}</div></div>`}
+const NW=['Normal','Yok','Özellik yok','Yapılmadı'];
+function normGrp(s,g,d){if(g.rep){s.reps[g.rep]=[];return}
+  for(const f of g.f){if(f.t==='num'||f.t==='txt')continue;
+   if(f.t==='yn'){s[f.id]=d[f.id];continue}
+   if(f.t==='many'){const w=NW.find(x=>f.op.includes(x));if(w)s[f.id]=[w];else if(f.d&&f.d.length)s[f.id]=[...d[f.id]];continue}
+   if(f.t==='one'){if(f.d)s[f.id]=d[f.id];else{const w=NW.find(x=>f.op.includes(x));if(w)s[f.id]=w}}}}
+function stAdvance(s,i){const T=STEPS(cur),{c}=stMiss();if(c[i]){stMsg='';return false}(s._ok=s._ok||[])[i]=true;stMsg='';
+ let nx=T.findIndex((t,j)=>j>i&&!s._ok[j]);if(nx<0)nx=T.findIndex((t,j)=>!s._ok[j]);OPEN[cur]=nx<0?i:nx;stScroll=true;return true}
 function out(){secs=build(cur,st(),first.checked);
- const M=miss(cur,st()),MS=new Set(M.map(x=>x[0])),mb=document.getElementById('miss');
+ const M=missAll(),MS=new Set(M.map(x=>x[0])),mb=document.getElementById('miss');
  form.querySelectorAll('[data-fk]').forEach(el=>el.classList.toggle('req',MS.has(el.dataset.fk)));
  mb.hidden=!M.length;document.querySelectorAll('#cpAll,#cpAll2').forEach(b=>b.classList.toggle('dis',!!M.length));mb.innerHTML=M.length?'<b>Doldurulması gereken alan'+(M.length>1?'lar':'')+' ('+M.length+'). Doldurulmadan kopyalanmaz.</b><ul>'+M.map(x=>'<li>'+esc(x[1])+'</li>').join('')+'</ul>':'';
  rep.innerHTML=`<p class="rtt">${esc(TITLE[cur])}</p>`+secs.map(([h,t,f],i)=>`<div class="sec${f==='hdr'?' hd':''}"><div class="sh"><p class="ln"><b class="lb">${esc(h)}:</b>${t?(t.includes('\n')?'\n':' ')+(f==='tani'?'<b class="tn">'+esc(t)+'</b>':esc(t)):''}</p>${f==='hdr'?'':`<button type="button" class="btn sm" data-cp="${i}">Kopyala</button>`}</div></div>`).join('')}
@@ -1049,7 +1079,7 @@ function get(k){const s=st(),p=k.split('.');return p.length===3?s.reps[p[0]][+p[
 function set(k,v){const s=st(),p=k.split('.');if(p.length===3)s.reps[p[0]][+p[1]][p[2]]=v;else s[k]=v;
  if(cur==='ogd'&&(k==='zc'||k==='kc')){const a=s.zc,b=s.kc;if(a!==''&&a!=null&&b!==''&&b!=null&&!isNaN(+a)&&!isNaN(+b)){if(+b-+a>=2){if(s.hh!=='Paraözofageal / mikst')s.hh='Kayma tipi'}else if(s.hh==='Kayma tipi'){s.hh='Yok';s.hhCm=''}}}
  if(cur==='ogd'&&k==='les'){if(v==='Skobu sıkı sarıyor'){if(!s.hill)s.hill='I'}else if(s.hill==='I')s.hill=''}}
-async function copy(list,btn,title){const M=miss(cur,st());
+async function copy(list,btn,title){const M=missAll();
  if(M.length){const lb=btn.textContent;btn.textContent='Önce eksikleri doldurun';setTimeout(()=>btn.textContent=lb,1800);const mb=document.getElementById('miss');mb.classList.add('flash');setTimeout(()=>mb.classList.remove('flash'),1200);const f=form.querySelector('.fl.req');if(f)f.scrollIntoView({behavior:'smooth',block:'center'});return}
  const lab=btn.textContent,plain=toText(list,title),html=toHtml(list,title);let ok=false;
  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);ok=true}}catch(e){}
@@ -1060,8 +1090,14 @@ async function copy(list,btn,title){const M=miss(cur,st());
  btn.textContent=ok?'Kopyalandı':'Kopyalanamadı';setTimeout(()=>btn.textContent=lab,1500)}
 tabs.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;cur=b.dataset.p;render()});
 form.addEventListener('click',e=>{const s=st();
- const ps=e.target.closest('[data-pre]');if(ps){S[cur]=preset(cur,+ps.dataset.pre);render();return}
- const up=e.target.closest('[data-upre]');if(up){const t=(TPL[cur]||{})[up.dataset.upre];if(t){S[cur]=Object.assign(init(cur),JSON.parse(JSON.stringify(t)));S[cur].endik=[];render()}return}
+ const sp=e.target.closest('[data-stp]');if(sp){OPEN[cur]=+sp.dataset.stp;stScroll=true;render();return}
+ const so=e.target.closest('[data-stok]');if(so){if(!stAdvance(s,+so.dataset.stok)){const x=form.querySelector('.fl.req');if(x)x.scrollIntoView({behavior:'smooth',block:'center'});render();return}render();return}
+ if(e.target.closest('[data-sback]')){OPEN[cur]=Math.max(0,stepNow(s)-1);stMsg='';stScroll=true;render();return}
+ if(e.target.closest('[data-norm]')){const i=stepNow(s);normGrp(s,P[cur].groups[STEPS(cur)[i].g[0]],init(cur));render();if(!stAdvance(s,i))stMsg='';render();return}
+ if(e.target.closest('[data-normall]')){const T=STEPS(cur),d=init(cur);T.forEach(t=>{if(t.k===2)normGrp(s,P[cur].groups[t.g[0]],d)});const {c}=stMiss();(s._ok=s._ok||[]);
+  for(let i=0;i<T.length;i++){if(T[i].k===2&&!c[i])s._ok[i]=true}OPEN[cur]=null;stScroll=true;render();return}
+ const ps=e.target.closest('[data-pre]');if(ps){S[cur]=preset(cur,+ps.dataset.pre);OPEN[cur]=null;render();return}
+ const up=e.target.closest('[data-upre]');if(up){const t=(TPL[cur]||{})[up.dataset.upre];if(t){S[cur]=Object.assign(init(cur),JSON.parse(JSON.stringify(t)));S[cur].endik=[];S[cur]._ok=[];OPEN[cur]=null;render()}return}
  const nmI=()=>(form.querySelector('#tpName').value||'').trim();
  if(e.target.closest('[data-tsave]')){const n=nmI();tpOpen=true;if(!n){tpMsg='Önce şablon adı yazın.'}else{tAdd(cur,n,s);tpMsg=tStore()?'"'+n+'" kaydedildi.':'Bu tarayıcı kaydetmeye izin vermedi; Dışa aktar ile dosyaya alın.'}render();return}
  const tr=e.target.closest('[data-tren]');if(tr){const o=tr.dataset.tren,n=nmI();tpOpen=true;if(!n){tpMsg='Yeni adı yukarıdaki kutuya yazıp tekrar Ad değiştir\'e basın.'}else if(n!==o){TPL[cur][n]=TPL[cur][o];delete TPL[cur][o];tStore();tpMsg='Adı "'+n+'" oldu.'}render();return}
@@ -1101,15 +1137,15 @@ kyt.addEventListener('toggle',e=>{if(e.target.dataset&&e.target.dataset.kl)kOpen
 kyt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.kno){kAsk=false;kMsg='';kShow();return}
  if(b.dataset.kok){const no=kNext();if(!no){kMsg='Önce kullanıcı kısaltmanızı yazın.';kShow();const i=document.getElementById('kU');if(i)i.focus();return}
-  if(miss(cur,st()).length){kAsk=false;kShow();copy(secs,document.getElementById('cpAll'),TITLE[cur]);return}
+  if(missAll().length){kAsk=false;kShow();copy(secs,document.getElementById('cpAll'),TITLE[cur]);return}
   KY.push(kRec(no));if(ERAH.rec)ERAH.rec(KY[KY.length-1],cur);const ok=kSave();kAsk=false;kDel=false;kMsg=no+' kaydedildi ve rapor kopyalandı.'+(ok?'':' Tarayıcı kaydı kalıcı tutmaya izin vermedi.');
   copy(secs,document.getElementById('cpAll'),TITLE[cur]);kShow();return}
  if(b.dataset.kcp){kTxt([KH,...KY.map(r=>r.r)].map(a=>a.map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')).join('\n'),b);return}
  if(b.dataset.kdel){if(!kDel){kDel=true;kShow();return}KY=[];kSave();kDel=false;kMsg='Kayıtlar silindi.';kShow()}});
 kShow();
 Object.assign(ERAH,{getTPL:()=>TPL,setTPL:t=>{TPL=t&&typeof t==='object'?t:{};try{localStorage.setItem(TK,JSON.stringify(TPL))}catch(e){}render()},setUser:(k,l)=>{kLock=!!l;if(l)kUser=k||'';else{try{kUser=localStorage.getItem(KU)||''}catch(e){kUser=''}}kShow()},title:p=>TITLE[p]||p,name:p=>(P[p]&&P[p].name)||p,procs:()=>Object.keys(P),copyText:kTxt});
-for(const id of ['cpAll','cpAll2'])document.getElementById(id).addEventListener('click',e=>{if(miss(cur,st()).length){copy(secs,e.currentTarget,TITLE[cur]);return}kAsk=true;kMsg='';kDel=false;kShow();kyt.scrollIntoView({block:'nearest',behavior:'smooth'});const i=document.getElementById('kU');if(i&&!kUser.trim())i.focus()});
-document.getElementById('reset').addEventListener('click',()=>{S[cur]=init(cur);render()});
+for(const id of ['cpAll','cpAll2'])document.getElementById(id).addEventListener('click',e=>{if(missAll().length){copy(secs,e.currentTarget,TITLE[cur]);return}kAsk=true;kMsg='';kDel=false;kShow();kyt.scrollIntoView({block:'nearest',behavior:'smooth'});const i=document.getElementById('kU');if(i&&!kUser.trim())i.focus()});
+document.getElementById('reset').addEventListener('click',()=>{S[cur]=init(cur);OPEN[cur]=null;render()});
 document.getElementById('goRep').addEventListener('click',()=>document.getElementById('out').scrollIntoView({behavior:'smooth'}));
 first.addEventListener('change',out);
 form.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('tp')){tpOpen=d.open;return}if(!d.dataset||!d.dataset.ref)return;d.open?openR.add(d.dataset.ref):openR.delete(d.dataset.ref);if(d.open)fillImg()},true);
